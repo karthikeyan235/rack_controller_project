@@ -1,0 +1,344 @@
+{% extends "base1.html" %}
+
+{% block content %}
+<div class="cont">
+
+    <!-- Left side: Date filter form -->
+    <div class="left">
+        <h4 class="report-title">HUPS Logs for Location: {{ DeviceID }}</h4>
+
+        <!-- Date form -->
+        <form class="date-picker-form" method="GET" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="from_date">From Date:</label>
+                <input type="date" id="from_date" name="from_date" value="{{ from_date }}">
+            </div>
+
+            <div class="form-group">
+                <label for="to_date">To Date:</label>
+                <input type="date" id="to_date" name="to_date" value="{{ to_date }}">
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Submit" class="submit-button">
+            </div>
+        </form>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Right side: Results table -->
+    {% if results %}
+    <div class="right">
+        <p>Showing HUPS logs from <strong>{{ from_date }}</strong> to <strong>{{ to_date }}</strong></p>
+
+        <div class="tab">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date Time</th>
+                        <th>Inverter Serial Number</th>
+                        <th>Inverter Status</th>
+                        <th>Inverter AC Voltage</th>
+                        <th>Inverter Current</th>
+                        <th>Inverter DC Input Voltage</th>
+                        <th>Inverter Temperature</th>
+                        <th>Inverter Software Ver</th>
+                        
+                        <th>Battery serial number</th>
+                        <th>Battery Current</th>
+                        <th>Battery Voltage</th>
+                        <th>Battery SoC</th>
+                        <th>Battery SoH</th>
+                        <th>Battery Min Cell V</th>
+                        <th>Battery Max Cell V</th>
+                        <th>Battery Max Temp</th>
+                        <th>Battery Cycles</th>
+                        <th>Battery Total Capacity</th>
+                        <th>Battery Bank Estimated Backup Time</th>
+                        <th>Battery Module Remaining AH</th>
+                        <th>Battery Status</th>
+
+                        <th>Rectifier1 Serial Num</th>
+                        <th>Rectifier1 AC Input Volt</th>
+                        <th>Rectifier1 AC Input Current</th>
+                        <th>Rectifier1 AC Frequency</th>
+                        <th>Rectifier1 Status</th>
+                        <th>Rectifier1 DC Output Volt</th>
+                        <th>Rectifier1 DC Output Current</th>
+                        
+                        <th>Rectifier1 Delta Temp</th>
+                        <th>Rectifier1 HWGrpId Ver</th>
+
+                        <th>Rectifier2 Serial Num</th>
+                        <th>Rectifier2 AC Input Volt</th>
+                        <th>Rectifier2 AC Input Current</th>
+                        <th>Rectifier2 AC Frequency</th>
+                        <th>Rectifier2 Status</th>
+                        <th>Rectifier2 DC Output Volt</th>
+                        <th>Rectifier2 DC Output Current</th>
+                        
+                        <th>Rectifier2 Delta Temp</th>
+                        <th>Rectifier2 HWGrpId Ver</th>
+                        
+
+                        <th>Solar Serial Num</th>
+                        <th>Solar Input Volt</th>
+                        <th>Solar Input Current</th>
+                        <th>Solar Status</th>
+                        <th>Solar DC Output Volt</th>
+                        <th>Solar DC Output Current</th>
+                       
+                        <th>Solar Delta Temp</th>
+                        <th>Solar HWGrpId Ver</th>
+                        
+
+                        
+                        <!-- Add more column headers as needed -->
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td>{{ row.0|date:"Y-m-d H:i:s" }}</td>
+                        <td>{{ row.1 }}</td>
+                        <td>{{ row.2 }}</td>
+                        <td>{{ row.3 }}</td>
+                        <td>{{ row.4 }}</td>
+                        <td>{{ row.5 }}</td>
+                        <td>{{ row.6 }}</td>
+                        <td>{{ row.7 }}</td>
+                        <td>{{ row.8 }}</td>
+                        <td>{{ row.9 }}</td>
+                        <td>{{ row.10 }}</td>
+                        <td>{{ row.11 }}</td>
+                        <td>{{ row.12 }}</td>
+                        <td>{{ row.13 }}</td>
+                        <td>{{ row.14 }}</td>
+                        <td>{{ row.15 }}</td>
+                        <td>{{ row.16 }}</td>
+                        <td>{{ row.17 }}</td>
+                        <td>{{ row.18 }}</td>
+                        <td>{{ row.19 }}</td>
+                        <td>{{ row.20 }}</td>
+                        <td>{{ row.21 }}</td>
+                        <td>{{ row.22 }}</td>
+                        <td>{{ row.23 }}</td>
+                        <td>{{ row.24 }}</td>
+                        <td>{{ row.25 }}</td>
+                        <td>{{ row.26 }}</td>
+                        <td>{{ row.27 }}</td>
+                        <td>{{ row.28 }}</td>
+                        <td>{{ row.29 }}</td>
+                        <td>{{ row.30 }}</td>
+                        <td>{{ row.31 }}</td>
+                        <td>{{ row.32 }}</td>
+                        <td>{{ row.33 }}</td>
+                        <td>{{ row.34 }}</td>
+                        <td>{{ row.35 }}</td>
+                        <td>{{ row.36 }}</td>
+                        <td>{{ row.37 }}</td>
+                        <td>{{ row.38 }}</td>
+                        <td>{{ row.39 }}</td>
+                        <td>{{ row.40 }}</td>
+                        <td>{{ row.41 }}</td>
+                        <td>{{ row.42 }}</td>
+                        <td>{{ row.43 }}</td>
+                        <td>{{ row.44 }}</td>
+                        <td>{{ row.45 }}</td>
+                        <td>{{ row.46 }}</td>
+                        
+                        
+
+                        
+                        <!-- Add more columns as needed based on query result -->
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Excel Export Button -->
+            <a href="{% url 'download_hups_excel' DeviceID %}?from_date={{ from_date }}&to_date={{ to_date }}"
+   style="text-decoration: none; background-color: #4CAF50; color: white; border: none; padding: 10px 20px; font-size: 16px; margin-top: 10px; cursor: pointer; border-radius: 8px; display: inline-block;"
+>
+    Download Logs (Excel)
+</a>
+
+
+        <!-- Pagination -->
+        <div style="margin-top: 20px; text-align: center;">
+            {% if results.has_other_pages %}
+            <div class="pagination">
+                {% if results.has_previous %}
+                <a href="?page=1&from_date={{ from_date }}&to_date={{ to_date }}">&laquo; First</a>
+                <a href="?page={{ results.previous_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}">Previous</a>
+                {% endif %}
+
+                <span class="current">
+                    Page {{ results.number }} of {{ results.paginator.num_pages }}
+                </span>
+
+                {% if results.has_next %}
+                <a href="?page={{ results.next_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}">Next</a>
+                <a href="?page={{ results.paginator.num_pages }}&from_date={{ from_date }}&to_date={{ to_date }}">Last &raquo;</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <p class="no-events-message">No HUPS logs found for the selected period.</p>
+    {% endif %}
+
+</div>
+
+
+<!-- Reuse same styles as in your reference template -->
+<style>
+.content{
+    width:1200px;
+}
+.cont {
+    display: flex;
+}
+
+.left {
+    width: 30%;
+    padding: 10px;
+}
+
+.right {
+    width: 70%;
+    padding: 10px;
+}
+
+.report-title {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+.date-picker-form {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    font-size: 1rem;
+    color: #34495e;
+    margin-bottom: 5px;
+}
+
+.form-group input[type="date"] {
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+.form-group input[type="submit"] {
+    padding: 12px 20px;
+    background-color: rgb(66, 233, 245);
+    color: black;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.form-group input[type="submit"]:hover {
+    background-color: #2f98ad;
+}
+
+.tab {
+    height: 350px;
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background-color: rgb(66, 233, 245);
+    color: black;
+}
+
+.excel-button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin-top: 10px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.3s;
+}
+
+.excel-button:hover {
+    background-color: #45a049;
+}
+
+.error {
+    color: red;
+    font-weight: bold;
+}
+
+.no-events-message {
+    font-size: 16px;
+    color: #ff6347;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    margin: 20px auto;
+    width: 50%;
+    font-weight: bold;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.pagination a {
+    margin: 0 5px;
+    padding: 6px 12px;
+    background-color: rgb(66, 233, 245);
+    color: black;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.pagination a:hover {
+    background-color: #2f98ad;
+}
+
+.pagination .current {
+    font-weight: bold;
+    margin: 0 10px;
+}
+</style>
+{% endblock %}

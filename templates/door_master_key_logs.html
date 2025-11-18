@@ -1,0 +1,189 @@
+{% extends "base1.html" %}
+
+{% block content %}
+<div class="cont">
+    <div class="left">
+        <h4 class="report-title">Door opened from master key Logs for Location: {{ DeviceID }}</h4>
+        <form class="date-picker-form" method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="from_date">From Date:</label>
+                <input type="date" id="from_date" name="from_date" value="{{ from_date }}" max="{{ to_date }}">
+            </div>
+        
+            <div class="form-group">
+                <label for="to_date">To Date:</label>
+                <input type="date" id="to_date" name="to_date" value="{{ to_date }}" max="{{ to_date }}">
+            </div>
+        
+            <div class="form-group">
+                <input type="submit" value="Submit" class="submit-button">
+            </div>
+        </form>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+    </div>
+
+    {% if transitions %}
+    <div class="right">
+        <p>Showing events from <strong>{{ from_date }}</strong> to <strong>{{ to_date }}</strong></p>
+        <div class="tab">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Timestamp</th>
+                        <th>Duration</th>
+                        <th>Images</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event, timestamp, duration in transitions %}
+                    <tr>
+                        <td>{{ event }}</td>
+                        <td>{{ timestamp }}</td>
+                        <td>{{ duration|default:"-" }}</td>
+                        <td>
+                            <button class="view-images-btn" data-timestamp="{{ timestamp }}">View Images</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="image-popup" class="popup" style="display:none;">
+        <div class="popup-overlay" id="popup-overlay"></div>
+        <div class="popup-content">
+            <h3 class="popup-title">Images</h3>
+            <div class="popup-images" id="popup-images">
+                <!-- Images will be dynamically loaded here -->
+            </div>
+            <button id="close-popup" class="submit-button">Close</button>
+        </div>
+    </div>
+    {% else %}
+    <p class="no-events-message">No events occurred during this time period.</p>
+    {% endif %}
+</div>
+
+<style>
+    .popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        z-index: 1000;
+        padding: 20px;
+        width: 80%;
+        max-width: 600px;
+        text-align: center;
+        max-height: 80%; /* Ensures the popup doesn't overflow the viewport */
+        overflow-y: auto; /* Makes the popup scrollable if content overflows */
+    }
+
+    .popup-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .popup-title {
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+        color: #2c3e50;
+    }
+
+    .popup-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .popup-images img {
+        max-width: 100px;
+        max-height: 100px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    .popup-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+
+    .submit-button {
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .submit-button:hover {
+        background-color: #0056b3;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Open popup and load images
+        document.querySelectorAll('.view-images-btn').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const timestamp = button.getAttribute('data-timestamp');
+                const popupImages = document.getElementById('popup-images');
+    
+                // Clear previous images
+                popupImages.innerHTML = '';
+    
+                // Filter images based on timestamp and date range
+                const images = {{ image_files|safe }};
+                const filteredImages = images.filter(image => {
+                    const imageDate = image.split('__')[1].split('-')[0];
+                    const imageTimestamp = new Date(imageDate);
+                    const eventTimestamp = new Date(timestamp);
+                    return imageTimestamp.toDateString() === eventTimestamp.toDateString();
+                });
+    
+                if (filteredImages.length > 0) {
+                    filteredImages.forEach(function (image) {
+                        const imgElement = document.createElement('img');
+                        imgElement.src = `/media/uploads/{{ DeviceID }}/${image}`;
+                        imgElement.alt = image;
+                        imgElement.className = 'popup-image';
+                        popupImages.appendChild(imgElement);
+                    });
+                } else {
+                    popupImages.innerHTML = '<p>No images available for this event.</p>';
+                }
+    
+                // Display the popup
+                document.getElementById('image-popup').style.display = 'block';
+            });
+        });
+    
+        // Close popup
+        document.getElementById('close-popup').addEventListener('click', function () {
+            document.getElementById('image-popup').style.display = 'none';
+        });
+
+        // Close popup when overlay is clicked
+        document.getElementById('popup-overlay').addEventListener('click', function () {
+            document.getElementById('image-popup').style.display = 'none';
+        });
+    });
+</script>
+
+{% endblock %}

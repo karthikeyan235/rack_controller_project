@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- ✅ Include jQuery + Select2 -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<style>
+.upload-box {
+  background-color: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  max-width: 800px;
+  margin: 50px auto;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.upload-box h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  color: #2c3e50;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.file-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.file-input-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.file-input-col {
+  flex: 1;
+  min-width: 220px;
+}
+
+.file-input-col label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #333;
+}
+
+.file-input-col input[type="file"],
+.file-input-col select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.select2-container--default .select2-selection--multiple {
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  padding: 6px;
+  min-height: 42px;
+}
+
+
+/* ✅ Style for the Select All / Deselect All buttons */
+.select-all-btn,
+.deselect-all-btn {
+  padding: 8px 14px;
+  background-color: #17a2b8;  /* Teal blue */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.select-all-btn:hover,
+.deselect-all-btn:hover {
+  background-color: #117a8b;  /* Darker teal on hover */
+}
+
+button[type="submit"] {
+  padding: 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button[type="submit"]:hover {
+  background-color: #0056b3;
+}
+
+ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+ul li {
+  margin-bottom: 5px;
+}
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  
+}
+header, nav, .sidebar {
+  position: relative;
+  z-index: 9999; /* ✅ Ensures it stays on top of scrollable content */
+}
+
+.scrollable-content {
+  position: absolute;            /* ❗ Take out of normal flow */
+  top: 70px;                     /* ✅ Adjust depending on your navbar/header height in base.html */
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow-y: auto;              /* ✅ Enable vertical scrolling */
+  padding: 20px;
+  box-sizing: border-box;
+}
+</style>
+<div class="scrollable-content">
+<div class="upload-box">
+  <h2>Upload Firmware</h2>
+
+  {% if messages %}
+    <ul>
+      {% for message in messages %}
+        <li style="color: {% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}orange{% endif %}; font-weight: bold;">
+          {{ message }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div class="file-input-col">
+      <label for="id_device_ids">Select Device IDs:</label>
+      {{ form.device_ids }}
+    </div>
+
+    <div class="file-input-row">
+      <div class="file-input-col">
+        <label for="id_processor_file">Processor File:</label>
+        {{ form.processor_file }}
+      </div>
+      <div class="file-input-col">
+        <label for="id_controller_file">Controller File:</label>
+        {{ form.controller_file }}
+      </div>
+    </div>
+
+    <button type="submit">Upload</button>
+  </form>
+</div>
+</div>
+
+<!-- ✅ Activate Select2 -->
+<script>
+  $(document).ready(function () {
+    // Initialize Select2
+    const $deviceSelect = $('#id_device_ids').select2({
+      placeholder: "Search and select device IDs",
+      width: '100%'
+    });
+
+    // Create and insert "Select All" button before the select box
+    const $selectAllBtn = $('<button type="button" style="margin-bottom: 10px;" class="select-all-btn">Select All</button>');
+    $deviceSelect.before($selectAllBtn);
+
+    // When "Select All" is clicked, select all options in the select element
+    $selectAllBtn.on('click', function () {
+      // Select all options
+      $('#id_device_ids > option').prop('selected', true);
+      // Refresh Select2 to reflect the selection
+      $('#id_device_ids').trigger('change');
+    });
+    const $deselectAllBtn = $('<button type="button" style="margin-left: 10px; margin-bottom: 10px;" class="deselect-all-btn">Deselect All</button>');
+$deviceSelect.before($deselectAllBtn);
+
+$deselectAllBtn.on('click', function () {
+  $('#id_device_ids > option').prop('selected', false);
+  $('#id_device_ids').trigger('change');
+});
+  });
+</script>
+
+{% endblock %}

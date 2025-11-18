@@ -1,0 +1,374 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Rack Controller</title>
+    <style>
+      
+        * {
+      box-sizing: border-box;
+  }
+  
+  body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+  }
+  
+ /* Header styling */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px;
+    background-color: rgb(66, 233, 245);
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Logo styling */
+/* Logo styling */
+.header img {
+    margin-left: 2rem;
+    height: 60px;
+    width: 195px;
+    transition: transform 0.3s ease;
+}
+
+.header img:hover {
+    transform: scale(1.05);
+}
+
+/* Button styling */
+.header button {
+    background-color: darkblue; /* Red color */
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s ease;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+}
+
+.header button:hover {
+    background-color: blue; /* Darker red on hover */
+    transform: scale(1.05);
+}
+
+/* Responsive adjustments for smaller screens */
+@media screen and (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .header img {
+        height: 40px;
+
+    }
+    .header button {
+        padding: 8px 16px;
+    }
+}
+
+.header {
+    border-top-color: #7EA838;
+}
+
+  .container {
+      display: flex;
+      flex-direction: row;
+      height: calc(100vh - 70px); /* Full height minus header height */
+  }
+  
+  .sidebar {
+      width: 15%; /* 20% width for sidebars */
+      background-color: #f8f9fa; /* Light gray background */
+      box-shadow: rgba(14, 30, 37, 0.12) 0px 2px 4px 0px, rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
+      padding: 15px;
+        top: 0;
+        left: 0;
+  }
+ 
+  .submenu {
+      display: none; /* Hide submenus by default */
+      position: absolute; /* Position relative to parent */
+      left: 100%; /* Position to the right of the parent */
+      top: 0; /* Align to the top */
+      background-color: #f8f9fa; /* Light gray background */
+      border: 1px solid #ddd; /* Border for submenu */
+      z-index: 1000; /* Ensure it appears above other content */
+  }
+  
+  .sidebar li:hover .submenu {
+      display: block; /* Show submenu on hover */
+  }
+  
+  .submenu li {
+      width: 200px; /* Set width for submenu items */
+  }
+  .content {
+      width: 100%; /* 60% width for the main content */
+      padding: 10px;
+  }
+  
+  .left-sidebar {
+      border-right: 1px solid #ddd; /* Right border for left sidebar */
+  }
+  
+  .right-sidebar {
+      border-left: 1px solid #ddd; /* Left border for right sidebar */
+  }
+  
+  @media (max-width: 768px) {
+      .container {
+          flex-direction: column; /* Stack elements vertically on small screens */
+          height: auto; /* Allow height to adjust */
+      }
+  
+      .sidebar, .content {
+          width: 100%; /* Full width for all sections */
+      }
+  }
+  .actions .action-link {
+    cursor: pointer;
+    background-color: #17a2b8;
+    margin-right: 10px;
+    padding: 6px 12px;
+    color: white;
+    border-radius: 5px;
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  /* Sidebar styles */
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin: 10px 0;
+}
+
+/* Sidebar link styles */
+.sidebar ul li a {
+    text-decoration: none;
+    color: black;
+    font-size: 16px;
+    display: block;
+    padding: 10px;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.sidebar ul li a:hover {
+    background-color: darkblue;
+    color: white;
+    border-color: darkblue;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Dropdown styles */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: 0;
+    background-color: white;
+    min-width: 200px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+.dropdown-content li {
+    padding: 10px;
+    margin: 0;
+}
+
+.dropdown-content li a {
+    color: black;
+    font-size: 14px;
+    /* padding: 4px 5px; */
+    text-decoration: none;
+}
+
+.dropdown-content li a:hover {
+    background-color: darkblue;
+    color: white;
+    border-radius: 5px;
+}
+
+/* Show dropdown on hover */
+.dropdown:hover .dropdown-content {
+    display: block;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+/* Responsive design */
+@media screen and (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+    
+    .dropdown-content {
+        position: relative;
+        left: 0;
+        top: auto;
+    }
+}
+/* Active link styling */
+.sidebar ul li a.active, .dropdown-content li a.active {
+    background-color: darkblue;  /* Active state color (green) */
+    color: white;
+    font-weight: bold;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+}
+.fa-solid{
+    font-size: 16px;
+}
+      </style>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"  />
+</head>
+<body>
+    <div class="header">
+        <img src="{% static 'Images/exicom.png' %}" alt="Trackoworld Logo">
+        
+        <button onclick="location.href='/logout';">Logout</button>
+    </div>
+    
+
+    <div class="container">
+        <div class="sidebar left-sidebar" style="position: relative;">
+            <!-- Sidebar container 
+                 - 'position: relative' added here
+                 - Now the 'Version 1.0' div can be positioned absolutely inside this sidebar
+            -->
+        
+            <ul>
+                <!-- Unordered list to contain navigation links -->
+        
+                <li>
+                    <!-- List item for Home link -->
+                    <a href="{% url 'map' %}" class="{% if request.resolver_match.url_name == 'map' %}active{% endif %}">
+                        <!-- Anchor tag for Home page -->
+                        <i class="fa-solid fa-house"></i> Home
+                        <!-- Home icon and text -->
+                    </a>
+                </li>
+        
+                <li>
+                    <!-- List item for Site Settings link -->
+                    <a href="{% url 'siteSettings' %}" class="{% if request.resolver_match.url_name == 'siteSettings' %}active{% endif %}">
+                        <!-- Anchor tag for Site Settings page -->
+                        <i class="fa-solid fa-sliders"></i> Site Settings
+                        <!-- Sliders icon and text -->
+                    </a>
+                </li>
+        
+                <li>
+                    {% if request.user.is_staff %}
+                    <!-- Only show this link if user is staff -->
+                        <a href="{% url 'login_details_list' %}" class="{% if request.resolver_match.url_name == 'login_details_list' %}active{% endif %}">
+                            <!-- Anchor tag for Rack Users page -->
+                            <i class="fa-solid fa-user-pen"></i> Rack Users
+                            <!-- User pen icon and text -->
+                        </a>
+                    {% endif %}
+                </li>
+        
+                <li>
+                    {% if request.user.is_staff %}
+                    <!-- Only show this link if user is staff -->
+                        <a href="{% url 'user_login_details_list' %}" class="{% if request.resolver_match.url_name == 'user_login_details_list' %}active{% endif %}">
+                            <!-- Anchor tag for EMS Users page -->
+                            <i class="fa-solid fa-user-pen"></i> EMS Users
+                            <!-- User pen icon and text -->
+                        </a>
+                    {% endif %}
+                </li>
+        
+                <li>
+                    {% if request.user.is_staff %}
+                    <!-- Only show this link if user is staff -->
+                        <a href="{% url 'userdevicemapping' %}" class="{% if request.resolver_match.url_name == 'userdevicemapping' %}active{% endif %}">
+                            <!-- Anchor tag for User to Location Mapping page -->
+                            <i class="fa-solid fa-link"></i> User to Location Mapping
+                            <!-- Link icon and text -->
+                        </a>
+                    {% endif %}
+                </li>
+
+                <li>
+                    {% if request.user.is_staff %}
+                    <!-- Only show this link if user is staff -->
+                        <a href="{% url 'firmware_upgrade_list' %}" class="{% if request.resolver_match.url_name == 'firmware_upgrade_list' %}active{% endif %}">
+                            <!-- Anchor tag for User to Location Mapping page -->
+                            <i class="fa-solid fa-upload"></i> Firmware Upgrade
+                            <!-- Link icon and text -->
+                        </a>
+                    {% endif %}
+                </li>
+
+
+                <li>
+                    {% if request.user.is_staff %}
+                    <!-- Only show this link if user is staff -->
+                        <a href="{% url 'firware_download' %}" class="{% if request.resolver_match.url_name == 'firware_download' %}active{% endif %}">
+                            <!-- Anchor tag for User to Location Mapping page -->
+                            <i class="fa-solid fa-download"></i> Firmware File Download
+                            <!-- Link icon and text -->
+                        </a>
+                    {% endif %}
+                </li>
+        
+            </ul>
+        
+            <!-- Version text at the bottom -->
+            <div style="position: absolute; bottom: 20px; width: 100%; text-align: center; font-size: 12px; color: #545353;">
+                <!-- 
+                    - position: absolute => positions the version text relative to sidebar
+                    - bottom: 10px => distance from bottom of sidebar
+                    - width: 100% => stretch across sidebar
+                    - text-align: center => center the text horizontally
+                    - font-size: 12px => smaller size text
+                    - color: #aaa => light gray color
+                
+                EXICOM PVT LTD <br>-->
+                Version 1.0
+            </div>
+        
+        </div>
+        
+        
+
+
+        <div class="content">
+
+          {% block content %}
+
+
+          {% endblock %}
+        </div>
+
+       
+    </div>
+</body>
+
+
+</html> 

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4; /* Light background color */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Center elements horizontally */
+            justify-content: center; /* Center elements vertically */
+            height: 100vh; /* Full viewport height */
+        }
+
+        /* Container for welcome message and buttons */
+        .container {
+            background-color: white; /* White background for the container */
+            padding: 30px;
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+            text-align: center; /* Center text */
+            width: 300px; /* Fixed width for the container */
+        }
+
+        h2 {
+            color: #333; /* Dark gray color for the heading */
+        }
+
+        p {
+            color: #555; /* Medium gray color for the paragraph */
+            margin-bottom: 20px; /* Space below the paragraph */
+        }
+
+        /* Button styling */
+        button {
+            width: 100%; /* Full width buttons */
+            padding: 10px;
+            margin: 10px 0; /* Space between buttons */
+            border: none; /* Remove default border */
+            border-radius: 4px; /* Rounded corners */
+            cursor: pointer; /* Pointer cursor on hover */
+            font-size: 16px; /* Font size for buttons */
+        }
+
+        /* Logout button color */
+        button[type="submit"]:nth-of-type(1) {
+            background-color: #e74c3c; /* Red background for logout */
+            color: white; /* White text */
+        }
+
+        /* Devices mapped button color */
+        button[type="submit"]:nth-of-type(2) {
+            background-color: #3498db; /* Blue background for devices mapped */
+            color: white; /* White text */
+        }
+
+        /* Button hover effects */
+        button:hover {
+            opacity: 0.9; /* Slightly transparent on hover */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ user.username }}!</h2>
+        <p>You are logged in.</p>
+
+        
+
+        <form method="POST" action="{% url 'mapped' %}">
+            {% csrf_token %}
+            <button type="submit">Locations mapped to username - {{ user.username }}</button>
+        </form>
+    </div>
+    <!-- Logout button using a POST request -->
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+    {% if user.is_superuser %}
+    <form method="POST" action="{% url 'userdevicecmapping' %}">
+        {% csrf_token %}
+        <button type="submit">map Locations to user</button>
+    </form>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="text-align: center; margin-top: 20px;">Firmware Upgrade Logs</h2>
+
+<!-- ✅ File Type Selection and Search Box -->
+<div style="text-align: center; margin-bottom: 20px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <!-- File Type Radios -->
+    <label><input type="radio" name="file_type" value="Controller" checked> Controller</label>
+    <label><input type="radio" name="file_type" value="Processor"> Processor</label>
+    <label><input type="radio" name="file_type" value="HUPS"> HUPS</label>
+
+    <!-- Device ID Search Box (no button) -->
+    <input type="text" id="device-id-search" placeholder="Search Device ID..." style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; width: 200px;">
+</div>
+
+<!-- ✅ Scrollable Table Container -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Device ID</th>
+                <th>File Type</th>
+                <th>File Name</th>
+                <th>File Upload Time</th>
+                <th>Upgrade Completion Time</th>
+            </tr>
+        </thead>
+        <tbody id="logs-table-body">
+            <!-- Dynamic data rows will be added here -->
+        </tbody>
+    </table>
+</div>
+
+<!-- ✅ CSS: Scrollable Table and Header Stickiness -->
+<style>
+    .table-container {
+        max-height: 400px;
+        overflow-y: auto;
+        margin: auto;
+        width: 90%;
+        border: 1px solid #ddd;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    th, td {
+        padding: 8px;
+        border: 1px solid #ccc;
+        text-align: center;
+        word-wrap: break-word;
+    }
+
+    thead {
+        background-color: #f2f2f2;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+</style>
+
+<!-- ✅ JavaScript: Live Filtering + API Polling Without Reset -->
+<script>
+    let selectedFileType = "Controller";  // Default file type
+    let allLogs = [];  // All logs fetched from API
+
+    // Function to fetch logs from API
+    function fetchLogs() {
+        fetch(`/fw/firmware_upgrade_logs_api/?file_type=${selectedFileType}`)
+            .then(response => response.json())
+            .then(data => {
+                allLogs = data.logs;  // Update full dataset
+                filterAndRender();   // Reapply filter and render table
+            })
+            .catch(error => console.error("Error fetching logs:", error));
+    }
+
+    // Function to render table with filtered results
+    function filterAndRender() {
+        const tableBody = document.getElementById("logs-table-body");  // Get table body element
+        const searchTerm = document.getElementById("device-id-search").value.trim().toLowerCase();  // Get current input
+
+        // Filter logs using search term
+        const filteredLogs = allLogs.filter(log =>
+            log.DeviceID.toLowerCase().includes(searchTerm)
+        );
+
+        // Clear current table
+        tableBody.innerHTML = "";
+
+        // If no matches, show "No records"
+        if (filteredLogs.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="5">No records found.</td></tr>`;
+            return;
+        }
+
+        // Populate table with filtered data
+        filteredLogs.forEach(log => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${log.DeviceID}</td>
+                <td>${log.file_type}</td>
+                <td>${log.file_name}</td>
+                <td>${log.upload_time}</td>
+                <td>${log.completion_time || '<em>Pending</em>'}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    // Handle file type change (radio button)
+    document.querySelectorAll('input[name="file_type"]').forEach(radio => {
+        radio.addEventListener("change", function () {
+            selectedFileType = this.value;
+            fetchLogs();  // Re-fetch logs for selected type
+        });
+    });
+
+    // Handle dynamic filtering while typing
+    document.getElementById("device-id-search").addEventListener("input", filterAndRender);
+
+    // Initial fetch and periodic refresh
+    fetchLogs();                      // Fetch once on page load
+    setInterval(fetchLogs, 5000);     // Auto-refresh every 5 seconds
+</script>
+
+{% endblock %}

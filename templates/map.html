@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/*.content{
+  overflow:auto;
+ }
+  General layout styling */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+}
+
+/* Left panel for map (70% width) */
+.left-panel {
+  flex: 0 0 70%;
+  padding: 10px;
+  background-color: #f4f4f4;
+  border-right: 2px solid #e0e0e0;
+  /* height: 100vh; */
+}
+
+/* Right sidebar (30% width) */
+.right-sidebar {
+  flex: 0 0 30%;
+  padding: 10px;
+  background-color: #fff;
+  display: flex;
+  height: 480px;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+#map {
+width: 100%;
+height: 430px;
+}
+/* Search input container */
+.search-container {
+  display: flex;
+  justify-content: center;
+  /* padding-bottom: 10px; */
+}
+
+.search-container input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+/* Table container */
+.table-container {
+  overflow-x: auto;
+  width: 100%;
+  height: 480px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  padding: 8px;
+  font-size: 0.8em;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Table header styles */
+.table thead {
+position: sticky;
+top: 0;
+  background-color: rgb(66, 233, 245);
+  color: white;
+}
+
+.table tbody tr:hover {
+  background-color: #f1f1f1;
+}
+
+/* Button styles */
+.actions button {
+  background-color: #008CBA;
+  color: white;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 4px;
+
+  transition: background-color 0.3s ease;
+}
+
+.actions button:hover {
+  background-color: #005f6a;
+}
+
+/* Responsive design for mobile view */
+@media screen and (max-width: 768px) {
+  .left-panel, .right-sidebar {
+      flex: 0 0 100%;
+      height: auto;
+  }
+  .table-container {
+      overflow-x: auto;
+  }
+}
+.device-id-btn{
+    background-color: #008CBA;
+    color: white;
+    padding: 5px 8px;
+    border: none;
+    border-radius: 4px;
+  cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+/* Container to align the status markers and names */
+.status-container {
+  display: flex;
+  /* justify-content: space-around; */
+  /* margin-left: 10px; */
+  align-items: center;
+  margin-top: -40px;
+}
+
+/* Style for each status item */
+.status-item {
+  display: flex;
+  align-items: center;
+  margin-left: 18px;
+
+}
+
+/* Style for the status marker */
+.status-marker {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  margin-right: 10px;
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+/* Red marker for communication off */
+.red {
+  background-color: red;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+}
+
+/* Green marker for communication on */
+.green {
+  background-color: green;
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+}
+
+/* Yellow marker for alarms */
+.yellow {
+  background-color: yellow;
+  box-shadow: 0 0 10px rgba(255, 255, 0, 0.5);
+}
+
+/* Fabulous hover effect */
+.status-marker:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+/* Style for the status name */
+.status-name {
+  font-size: 14px;
+  color: #333;
+  font-weight: bold;
+}
+
+</style>
+{% include 'atags.html' %}
+  <div class="row">
+
+    <div id="map" class="left-panel">
+        
+    </div>
+
+    <div class="sidebar right-sidebar">
+        <div class="search-container">
+          <input type="text" id="search-input" placeholder="Search by Device ID or Site Name" onkeyup="searchFunction()" />
+          <!-- <input type="text" id="myInput" onkeyup="myFunction()" class="form-control" placeholder="Device ID or Site Name.."> -->
+        </div>
+        <div class="table-container" id="device-table">
+          <table class="table">
+            <thead>
+              <tr>
+                <!-- Table heading with inline CSS to set text color to black -->
+                <th style="color: black;">Location ID</th> 
+                <th style="color: black;">Site Name</th> 
+              </tr>
+          </thead>
+            <tbody id="device-table-body">
+              <!----------data table-------->
+            </tbody>
+        </table>
+        <p id="no-matches" style="display: none; color: red; text-align: center; font-weight: bolder;">No matches found</p>
+    </div>
+    <p class="communicating-paragraph">Communicating </p>
+    </div>
+</div>
+
+
+<div class="status-container">
+  <div class="status-item">
+    <div class="status-marker red"></div>
+    <span class="status-name">Communication Off</span>
+  </div>
+  <div class="status-item">
+    <div class="status-marker green"></div>
+    <span class="status-name">Communication On</span>
+  </div>
+  <div class="status-item">
+    <div class="status-marker yellow"></div>
+    <span class="status-name">Alarms</span>
+  </div>
+</div>
+
+
+<script defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD1LD5mMjGXQFNigd16-xByQOMSuEBOr9Q&amp;callback=initMap"></script>
+
+<script> 
+
+function initMap() {
+  var myLatLng = { lat: 22.9734, lng: 77.631852 };
+
+  // Create a new map object
+  var map = new google.maps.Map(document.getElementById('map'), {
+      center: myLatLng,
+      zoom: 4.5
+  });
+
+  var markers = [];
+  var siteData = []; // Store fetched data globally
+
+  // Function to fetch and update markers
+function fetchAndUpdateMarkers() {
+    fetch('/map_api/')
+    .then(response => response.json())
+    .then(data => {
+        siteData = data; // Store fetched data
+        updateMarkersAndTable(data); // Call function to update markers and table
+    })
+    .catch(error => console.error('Error fetching site settings:', error));
+}
+
+// Function to update markers and table
+function updateMarkersAndTable(data) {
+    // Clear previous markers
+    markers.forEach(marker => marker.setMap(null));
+    markers = [];
+    let totalDevices = 0;
+    let communicatingDevices = 0;
+    const tableBody = document.getElementById('device-table-body');
+    tableBody.innerHTML = '';
+
+    Object.values(data).forEach(function(site) {
+        var siteLatLng = { lat: site.Latitude, lng: site.Longitude };
+        totalDevices++;
+
+        if (site.Communication === 1) {
+            communicatingDevices++;
+        }
+
+        // Determine marker icon based on communication status and alarms
+        var markerIcon = 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'; // Default red icon
+        var alarmMessage = '';
+
+        if (site.Communication === 1) {
+            markerIcon = 'http://maps.google.com/mapfiles/ms/icons/green-dot.png'; // Green for communicating
+        
+
+        // Check for alarms and set marker color accordingly
+        if (site.SmokeSensor === 1 ||  site.LeakageSensor === 1 ||
+            site.TemperatureHigh === 1 || site.TemperatureLow === 1 ||
+            site.HumidityHigh === 1 || site.HumidityLow === 1) {
+            markerIcon = 'http://maps.google.com/mapfiles/ms/icons/yellow-dot.png'; // Yellow for alarms
+            alarmMessage = 'Alarms: ' + 
+                (site.SmokeSensor ? 'Smoke Sensor, ' : '') +
+                (site.LeakageSensor ? 'Leakage Sensor, ' : '') +
+                (site.TemperatureHigh ? 'Temperature High, ' : '') +
+                (site.TemperatureLow ? 'Temperature Low, ' : '') +
+                (site.HumidityHigh ? 'Humidity High, ' : '') +
+                (site.HumidityLow ? 'Humidity Low' : '');
+            alarmMessage = alarmMessage.replace(/,\s*$/, ""); // Remove trailing comma
+        }
+        }
+
+        var contentString = `
+            <div>
+                <h2>${site.SiteName}</h2>
+                <p>Site ID: ${site.DeviceID}</p>
+                <p>Latitude: ${site.Latitude}</p>
+                <p>Longitude: ${site.Longitude}</p>
+                ${alarmMessage ? `<p style="color: red;">${alarmMessage}</p>` : ''}
+                <button onclick="window.location.href='/dashboard/${site.DeviceID}';">Go to Dashboard</button>
+            </div>
+        `;
+        
+        var infowindow = new google.maps.InfoWindow();
+
+        var marker = new google.maps.Marker({
+            position: siteLatLng,
+            map: map,
+            title: `${site.SiteName} - ${site.DeviceID}`,
+            icon: {
+                url: markerIcon,
+                scaledSize: new google.maps.Size(32, 32)
+            }
+        });
+
+        marker.addListener('click', function() {
+            infowindow.setContent(contentString);
+            infowindow.open(map, marker);
+        });
+
+        markers.push(marker);
+
+        const row = document.createElement('tr');
+        const dotColor = site.Communication === 1 ? 'green' : (markerIcon.includes('yellow') ? 'yellow' : 'red');
+
+        row.innerHTML = `
+            <td class="actions">
+                <span style="color: ${dotColor};">&#9679;</span>
+                <button type="button" class="action-link" onclick="window.location.href='/dashboard/${site.DeviceID}';">
+                    ${site.DeviceID}
+                </button>
+            </td>
+            <td>${site.SiteName.toUpperCase()}</td>
+        `;
+
+        tableBody.appendChild(row);
+    });
+
+    const communicatingParagraph = document.querySelector('.communicating-paragraph');
+    if (communicatingParagraph) {
+        communicatingParagraph.innerHTML = `Communicating: ${communicatingDevices} / ${totalDevices}`;
+    }
+}
+  // Search function
+  window.searchFunction = function() {
+      const searchValue = document.getElementById('search-input').value.toLowerCase();
+      const filteredData = Object.values(siteData).filter(site =>
+          site.DeviceID.toLowerCase().includes(searchValue) ||
+          site.SiteName.toLowerCase().includes(searchValue)
+      );
+      updateMarkersAndTable(filteredData); // Update markers and table with the filtered data
+  };
+
+  // Fetch markers every 10 seconds
+  fetchAndUpdateMarkers(); // Initial fetch
+  setInterval(fetchAndUpdateMarkers, 10000); // Fetch every 10 seconds
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,302 @@
+{% extends "base1.html" %} 
+{% load static %} 
+{% block content %}
+
+<style>
+  /* Main Container */
+  .cont {
+    display: flex;
+    width: 100%;
+    gap: 20px;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* Container for the table to allow scrolling */
+.logs-table-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+/* Styled Table */
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+}
+
+/* Table Header */
+.styled-table thead {
+    position: sticky;
+    top: 0;
+    background: #007bff;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Table Header Cells */
+.styled-table th {
+    padding: 15px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #ddd;
+}
+
+/* Table Body Cells */
+.styled-table td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Alternate Row Background */
+.styled-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Hover Effect */
+.styled-table tbody tr:hover {
+    background-color: #f1f1f1;
+    transition: 0.2s;
+}
+
+/* Empty Cell Styling */
+.styled-table td:empty {
+    background-color: #eaeaea;
+}
+
+
+  /* Date Picker Form */
+  .date-picker-form {
+    flex: 0 0 30%;
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+    border: 1px solid #ddd;
+  }
+
+  .date-picker-form .form-group {
+    margin-bottom: 20px;
+  }
+
+  .date-picker-form label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 14px;
+  }
+
+  .date-picker-form input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+  }
+
+  .date-picker-form input:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+
+  .date-picker-form .submit-button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    width: 100%;
+    transition: background 0.3s ease;
+  }
+
+  .date-picker-form .submit-button:hover {
+    background: #0056b3;
+  }
+
+  /* Logs Section */
+  .logs-section {
+    flex: 0 0 60%;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+    border: 1px solid #ddd;
+    text-align: center;
+    max-height: 500px; /* Limit the overall height */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.logs-table-container {
+    max-height: 400px; /* Adjust the scrollable area */
+    overflow-y: auto; /* Enables scrolling */
+    border: 1px solid #ddd;
+}
+
+.logs-section table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.logs-section th,
+.logs-section td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+.logs-section thead {
+    position: sticky;
+    top: 0;
+    background: #007bff;
+    color: #fff;
+    z-index: 2;
+}
+
+.logs-section tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.logs-section tbody tr:hover {
+    background: #f1f1f1;
+}
+
+  .no-logs {
+    text-align: center;
+    font-size: 16px;
+    color: #555;
+    margin-top: 20px;
+  }
+</style>
+
+<!-- Form Section -->
+<div class="cont">
+  <form class="date-picker-form" method="POST" action="">
+    {% csrf_token %}
+    <h3>Filter Logs</h3>
+    <div class="form-group">
+      <label for="from_date">From Date:</label>
+      <input type="date" id="from_date" name="from_date" value="{{ from_date }}" max="{{ to_date }}" required />
+    </div>
+
+    <div class="form-group">
+      <label for="to_date">To Date:</label>
+      <input type="date" id="to_date" name="to_date" value="{{ to_date }}" required />
+    </div>
+
+    <div class="form-group">
+      <input type="submit" value="Search Logs" class="submit-button" />
+    </div>
+  </form>
+
+  <!-- Logs Display Section -->
+  {% if logs %}
+  <div class="logs-section">
+    <h3>Filtered Logs for Device ID: <strong>{{ DeviceID }}</strong></h3>
+    <div class="logs-table-container">
+          
+      <button id="downloadExcelBtn" 
+      style="background-color: #4CAF50; /* Green background */
+             border: none;              /* Remove border */
+             color: white;              /* White text */
+             padding: 10px 20px;         /* Top-bottom 10px, left-right 20px padding */
+             text-align: center;         /* Center the text */
+             text-decoration: none;      /* No underline */
+             display: inline-block;      /* Keep it inline */
+             font-size: 16px;             /* Font size */
+             margin-top: 10px;            /* Margin from top */
+             cursor: pointer;             /* Cursor looks like a hand on hover */
+             border-radius: 8px;          /* Rounded corners */
+             transition: background-color 0.3s;"> <!-- Smooth transition on hover -->
+      Download Excel
+      </button>
+
+
+
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Power Off Time</th>
+                    <th>Power On Time</th>
+                    <th>User</th>
+                </tr>
+            </thead>
+            <tbody>
+              {% for log in logs %}
+                  {% if forloop.first %}
+                      <!-- First row always shows full details -->
+                      <tr>
+                          <td>{{ log.poweroff_datetime|date:"F j Y h:i A" }}</td>
+                          <td>{{ log.poweron_datetime|date:"F j Y h:i A" }}</td>
+                          <td>{{ log.user }}</td>
+                      </tr>
+                  {% else %}
+                      {% with prev=logs|slice:forloop.counter0|last %}
+                          {% if log.poweroff_datetime == prev.poweroff_datetime and log.poweron_datetime == prev.poweron_datetime %}
+                          <tr>
+                              <td></td> <!-- Empty cell for repeated time -->
+                              <td></td>  
+                              <td>{{ log.user }}</td>
+                          </tr>
+                          {% else %}
+                          <tr>
+                              <td>{{ log.poweroff_datetime|date:"F j Y h:i A" }}</td>
+                              <td>{{ log.poweron_datetime|date:"F j Y h:i A" }}</td>
+                              <td>{{ log.user }}</td>
+                          </tr>
+                          {% endif %}
+                      {% endwith %}
+                  {% endif %}
+              {% endfor %}
+          </tbody>
+        </table>
+    </div>
+</div>
+  {% else %}
+  <p class="no-logs">No logs found for the selected date range.</p>
+  {% endif %}
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- Above line loads the xlsx library from CDN to help us create Excel files from HTML tables -->
+
+<script>
+// Wait until the page is fully loaded
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Add click event listener on the button with id 'downloadExcelBtn'
+    document.getElementById('downloadExcelBtn').addEventListener('click', function () {
+
+        // Step 1: Find the HTML table inside the logs section
+        var table = document.querySelector('.logs-table-container table');
+        // This finds the first <table> inside the div with class "logs-table-container"
+
+        // Step 2: Convert the HTML table into an Excel sheet
+        var workbook = XLSX.utils.table_to_book(table, { sheet: "Logs" });
+        // This creates a workbook object in memory, and names the sheet "Logs"
+
+        // Step 3: Define the filename using the device ID passed from Django template
+        var deviceId = "{{ DeviceID }}";
+        // We are embedding the DeviceID variable from Django context into JavaScript
+
+        var filename = 'Door_accessed_during_poweroff_logs-' + deviceId + '.xlsx';
+        // This will create filenames like 'Ambient_Temperature_Events-12345.xlsx'
+
+        // Step 4: Write the Excel file and trigger download
+        XLSX.writeFile(workbook, filename);
+        // This tells the browser to download the Excel file with the name we created
+    });
+
+});
+</script>
+
+{% endblock %}

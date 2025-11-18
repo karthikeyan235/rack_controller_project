@@ -1,0 +1,481 @@
+CREATE DEFINER=`root`@`localhost` PROCEDURE `Sproc_AccessDetailsTable`(
+	IN userID_val VARCHAR(25),
+    IN deviceID_val VARCHAR(25),
+	IN datetime_val datetime(6),
+	IN password_val VARCHAR(25),
+	IN login_datetime_val datetime(6),
+	IN logout_datetime_val datetime(6),
+	IN photo_folder_dir_val VARCHAR(25)
+)
+BEGIN
+    DECLARE table_name VARCHAR(50);
+
+    -- Set the table name based on DeviceID
+    SET table_name = CONCAT('tbl_device_', deviceID_val,'_user_', userID_val);
+    
+    
+    -- Create a dynamic SQL statement to create the new table
+    SET @create_table_sql = CONCAT(
+        'CREATE TABLE IF NOT EXISTS ', table_name, ' (
+            id bigint NOT NULL AUTO_INCREMENT,
+			DeviceID VARCHAR(25),
+			UserID VARCHAR(25),
+			datetime datetime(6),
+			password VARCHAR(25),
+			login_datetime datetime(6),
+			logout_datetime datetime(6),
+			photo_folder_dir VARCHAR(25),
+            PRIMARY KEY (id)
+            ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;'
+    );
+
+    -- Execute the dynamic SQL statement to create the table
+    PREPARE create_table_stmt FROM @create_table_sql;
+    EXECUTE create_table_stmt;
+    DEALLOCATE PREPARE create_table_stmt;
+
+    -- Insert data into the dynamically created table
+    SET @insert_sql = CONCAT(
+    'INSERT INTO ', table_name, ' (DeviceID,UserID,datetime,password,login_datetime,logout_datetime,photo_folder_dir)
+    VALUES (?, ?, ?, ?, ?, ?, ?)'
+);
+
+     -- Execute the dynamic SQL statement to insert data
+    PREPARE insert_stmt FROM @insert_sql;
+    SET @userID = userID_val;
+    SET @deviceID = deviceID_val;
+    SET @datetime = datetime_val;
+    SET @password = password_val;
+    SET @login_datetime = login_datetime_val;
+    SET @logout_datetime = logout_datetime_val;
+    SET @photo_folder_dir = photo_folder_dir_val;
+    
+
+
+    EXECUTE insert_stmt USING
+        @userID,
+        @deviceID,
+        @datetime,
+        @password,
+        @login_datetime,
+        @logout_datetime,
+        @photo_folder_dir;
+
+    DEALLOCATE PREPARE insert_stmt;
+END
+
+
+----------------------------------------------------------------------
+
+
+CREATE DEFINER=`admin`@`database-1.cbc6gsmosjus.ap-south-1.rds.amazonaws.com` PROCEDURE `Sproc_AlarmReportTable`(
+    IN deviceID_val VARCHAR(25),
+	IN datetime_val datetime(6),
+	IN leakage_sens_val VARCHAR(25),
+	IN rack_temp_sens_val VARCHAR(25),
+	IN ambient_temp_sens_val VARCHAR(25),
+	IN smoke_sens_val VARCHAR(25),
+	IN ath_humi_sens_val VARCHAR(25),
+	IN Water_Leak_voltage VARCHAR(25),
+    IN Water_Leak_voltage_status VARCHAR(25),
+	IN ath_temp_sens_val VARCHAR(25),
+	IN door_sensor_val VARCHAR(25),
+	IN door_lock_sensor_val VARCHAR(25),
+	IN fan_relay_status_val VARCHAR(25),
+	IN fan_feedback_val VARCHAR(25),
+	IN relay_auxillary_val VARCHAR(25),
+    IN master_key_lock_open_val VARCHAR(25),
+	IN wrong_password_system_locked_val VARCHAR(25),
+    IN low_battery_time VARCHAR(25),
+    IN input_voltage VARCHAR(25),
+    IN output_voltage VARCHAR(25),
+    IN system_voltage VARCHAR(25),
+    IN system_load VARCHAR(25),
+    IN MBD VARCHAR(25),
+    IN BatteryInstantCapacity VARCHAR(25),
+    IN SOC VARCHAR(25),
+    IN TotalBatteryCurrent VARCHAR(25),
+    IN NumberOfModulus VARCHAR(25),
+    IN ModulesCellVoltage VARCHAR(25),
+    IN ChargeOverCurrentL1 VARCHAR(25),
+    IN NumberOfSPVPanels VARCHAR(25),
+    IN RatingOfSPVPanels VARCHAR(25),
+    IN NumberOfPanelsConnected VARCHAR(25),
+    IN NumberOfFaultyPanels VARCHAR(25),
+    IN access_control_battery_soc VARCHAR(255),
+    IN poweroff_accessed_userpwd VARCHAR(255),
+    IN Battery_data VARCHAR(255),
+    IN Inverter_data VARCHAR(255),
+    IN Solar_data VARCHAR(255),
+    IN Rectifier1_data VARCHAR(255),
+    IN Rectifier2_data VARCHAR(255),
+    IN Alaram_status VARCHAR(255),
+    IN Battery_estimated_data VARCHAR(255),
+    IN extracting_inv_serial_num_ascii VARCHAR(255),
+    IN extracting_inv_status_decimal VARCHAR(255),
+    IN extracting_inv_ac_op_voltage_decimal VARCHAR(255),
+    IN extracting_current_decimal VARCHAR(255),
+    IN extracting_dc_ip_voltage_decimal VARCHAR(255),
+    IN extracting_temp_decimal VARCHAR(255),
+    IN extracting_software_ver_hex_ascii VARCHAR(50),
+    IN Batterydata_battery_current_decimal_final VARCHAR(25),
+    IN Batterydata_battery_voltage_decimal_final VARCHAR(25),
+    IN Batterydata_Battery_soc_decimal_final VARCHAR(25),
+    IN Batterydata_battery_soh_decimal_final VARCHAR(25),
+    IN Batterydata_cell_min_voltage_decimal_final VARCHAR(25),
+    IN Batterydata_cell_max_volatge_decimal_final VARCHAR(25),
+    IN Batterydata_cell_max_temp_decimal_final VARCHAR(25),
+    IN Batterydata_cycles_count_decimal_final VARCHAR(25),
+    IN Batterydata_Total_battery_capcity_decimal_final VARCHAR(25),
+    IN Batterydata_serial_number_ascii_final VARCHAR(25),
+    IN Rectifier1_Ac_input_voltage_final VARCHAR(25),
+    IN Rectifier1_Ac_input_Current_final VARCHAR(25),
+    IN Rectifier1_AC_Frequency_final VARCHAR(25),
+    IN Rectifier1_Status_final VARCHAR(25),
+    IN Rectifier1_DC_Output_Voltage_final VARCHAR(25),
+    IN Rectifier1_DC_Output_Current_final VARCHAR(25),
+    IN Rectifier1_Ambient_Temperature_final VARCHAR(25),
+    IN Rectifier1_Delta_Temperature_final VARCHAR(25),
+    IN Rectifier1_HWGrpId_Ver_Rev_final VARCHAR(25),
+    IN Rectifier1_Serial_num_final VARCHAR(25),
+    IN Rectifier2_Ac_input_voltage_final VARCHAR(25),
+    IN Rectifier2_Ac_input_Current_final VARCHAR(25),
+    IN Rectifier2_AC_Frequency_final VARCHAR(25),
+    IN Rectifier2_Status_final VARCHAR(25),
+    IN Rectifier2_DC_Output_Voltage_final VARCHAR(25),
+    IN Rectifier2_DC_Output_Current_final VARCHAR(25),
+    IN Rectifier2_Ambient_Temperature_final VARCHAR(25),
+    IN Rectifier2_Delta_Temperature_final VARCHAR(25),
+    IN Rectifier2_HWGrpId_Ver_Rev_final VARCHAR(25),
+    IN Rectifier2_Serial_num_final VARCHAR(25),
+    IN Battery_data_battery_bank_estimated_backup_time_final VARCHAR(25),
+    IN Battery_data_module_remaining_ah_final VARCHAR(25),
+    IN Battery_data_battery_status_final VARCHAR(25),
+    IN solar_ip_voltage_final VARCHAR(25),
+    IN solar_ip_current_final VARCHAR(25),
+    IN solar_status_final VARCHAR(25),
+    IN solar_dc_op_voltage_final VARCHAR(25),
+    IN solar_dc_op_current_final VARCHAR(25),
+    IN solar_ambient_temp_final VARCHAR(25),
+    IN solar_delta_temp_final VARCHAR(25),
+    IN solar_HWGrpId_Ver_Rev_final VARCHAR(25),
+    IN solar_serial_num_final VARCHAR(25)
+    
+)
+BEGIN
+    DECLARE table_name VARCHAR(50);
+
+    -- Set the table name based on DeviceID
+    SET table_name = CONCAT('tbl_alarm_', deviceID_val);
+    
+    
+    -- Create a dynamic SQL statement to create the new table
+    SET @create_table_sql = CONCAT(
+        'CREATE TABLE IF NOT EXISTS ', table_name, ' (
+            id bigint NOT NULL AUTO_INCREMENT,
+			DeviceID VARCHAR(25),
+			datetime datetime(6),
+			leakage_sens VARCHAR(25),
+			rack_temp_sens VARCHAR(25),
+			ambient_temp_sens VARCHAR(25),
+			smoke_sens VARCHAR(25),
+			ath_humi_sens VARCHAR(25),
+            Water_Leak_voltage VARCHAR(25),
+            Water_Leak_voltage_status VARCHAR(25),
+			ath_temp_sens VARCHAR(25),
+			door_sensor VARCHAR(25),
+			door_lock_sensor VARCHAR(25),
+			fan_relay_status VARCHAR(25),
+			fan_feedback VARCHAR(25),
+			relay_auxillary VARCHAR(25),
+            master_key_lock_open VARCHAR(25),
+            wrong_password_system_locked VARCHAR(25),
+            low_battery_time VARCHAR(25),
+            input_voltage VARCHAR(25),
+            output_voltage VARCHAR(25),
+            system_voltage VARCHAR(25),
+            system_load VARCHAR(25),
+            MBD VARCHAR(25),
+            BatteryInstantCapacity VARCHAR(25),
+            SOC VARCHAR(25),
+            TotalBatteryCurrent VARCHAR(25),
+            NumberOfModulus VARCHAR(25),
+            ModulesCellVoltage VARCHAR(25),
+            ChargeOverCurrentL1 VARCHAR(25),
+            NumberOfSPVPanels VARCHAR(25),
+            RatingOfSPVPanels VARCHAR(25),
+            NumberOfPanelsConnected VARCHAR(25),
+            NumberOfFaultyPanels VARCHAR(25),
+            access_control_battery_soc VARCHAR(225),
+            poweroff_accessed_userpwd VARCHAR(225),
+            Battery_data VARCHAR(255),
+            Inverter_data VARCHAR(255),
+            Solar_data VARCHAR(255),
+            Rectifier1_data VARCHAR(255),
+            Rectifier2_data VARCHAR(255),
+            Alaram_status VARCHAR(255),
+            Battery_estimated_data VARCHAR(255),
+            extracting_inv_serial_num_ascii VARCHAR(255),
+            extracting_inv_status_decimal VARCHAR(255),
+            extracting_inv_ac_op_voltage_decimal VARCHAR(255),
+            extracting_current_decimal VARCHAR(255),
+            extracting_dc_ip_voltage_decimal VARCHAR(255),
+            extracting_temp_decimal VARCHAR(255),
+            extracting_software_ver_hex_ascii VARCHAR(50),
+            Batterydata_battery_current_decimal_final VARCHAR(255),
+			Batterydata_battery_voltage_decimal_final VARCHAR(255),
+			Batterydata_Battery_soc_decimal_final VARCHAR(255),
+			Batterydata_battery_soh_decimal_final VARCHAR(255),
+			Batterydata_cell_min_voltage_decimal_final VARCHAR(255),
+			Batterydata_cell_max_volatge_decimal_final VARCHAR(255),
+			Batterydata_cell_max_temp_decimal_final VARCHAR(255),
+			Batterydata_cycles_count_decimal_final VARCHAR(255),
+			Batterydata_Total_battery_capcity_decimal_final VARCHAR(255),
+            Batterydata_serial_number_ascii_final VARCHAR(255),
+            Rectifier1_Ac_input_voltage_final VARCHAR(25),
+            Rectifier1_Ac_input_Current_final VARCHAR(25),
+            Rectifier1_AC_Frequency_final VARCHAR(25),
+            Rectifier1_Status_final VARCHAR(25),
+            Rectifier1_DC_Output_Voltage_final VARCHAR(25),
+            Rectifier1_DC_Output_Current_final VARCHAR(25),
+            Rectifier1_Ambient_Temperature_final VARCHAR(25),
+            Rectifier1_Delta_Temperature_final VARCHAR(25),
+            Rectifier1_HWGrpId_Ver_Rev_final VARCHAR(25),
+            Rectifier1_Serial_num_final VARCHAR(25),
+            Rectifier2_Ac_input_voltage_final VARCHAR(25),
+            Rectifier2_Ac_input_Current_final VARCHAR(25),
+            Rectifier2_AC_Frequency_final VARCHAR(25),
+            Rectifier2_Status_final VARCHAR(25),
+            Rectifier2_DC_Output_Voltage_final VARCHAR(25),
+            Rectifier2_DC_Output_Current_final VARCHAR(25),
+            Rectifier2_Ambient_Temperature_final VARCHAR(25),
+            Rectifier2_Delta_Temperature_final VARCHAR(25),
+            Rectifier2_HWGrpId_Ver_Rev_final VARCHAR(25),
+            Rectifier2_Serial_num_final VARCHAR(25),
+            Battery_data_battery_bank_estimated_backup_time_final VARCHAR(25),
+            Battery_data_module_remaining_ah_final VARCHAR(25),
+            Battery_data_battery_status_final VARCHAR(25),
+            solar_ip_voltage_final VARCHAR(25),
+            solar_ip_current_final VARCHAR(25),
+            solar_status_final VARCHAR(25),
+            solar_dc_op_voltage_final VARCHAR(25),
+            solar_dc_op_current_final VARCHAR(25),
+            solar_ambient_temp_final VARCHAR(25),
+            solar_delta_temp_final VARCHAR(25),
+            solar_HWGrpId_Ver_Rev_final VARCHAR(25),
+            solar_serial_num_final VARCHAR(25),
+            PRIMARY KEY (id)
+            ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;'
+    );
+
+    -- Execute the dynamic SQL statement to create the table
+    PREPARE create_table_stmt FROM @create_table_sql;
+    EXECUTE create_table_stmt;
+    DEALLOCATE PREPARE create_table_stmt;
+
+    -- Insert data into the dynamically created table
+    SET @insert_sql = CONCAT(
+    'INSERT INTO ', table_name, ' (DeviceID,datetime,leakage_sens,rack_temp_sens,ambient_temp_sens,smoke_sens,ath_humi_sens,Water_Leak_voltage,Water_Leak_voltage_status,ath_temp_sens,door_sensor,door_lock_sensor,fan_relay_status,fan_feedback,relay_auxillary,master_key_lock_open,wrong_password_system_locked,low_battery_time,input_voltage,output_voltage,system_voltage,system_load,MBD,BatteryInstantCapacity,SOC,TotalBatteryCurrent,NumberOfModulus,ModulesCellVoltage,ChargeOverCurrentL1,NumberOfSPVPanels,RatingOfSPVPanels,NumberOfPanelsConnected,NumberOfFaultyPanels,access_control_battery_soc,poweroff_accessed_userpwd,Battery_data,Inverter_data,Solar_data,Rectifier1_data,Rectifier2_data,Alaram_status,Battery_estimated_data,extracting_inv_serial_num_ascii,extracting_inv_status_decimal,extracting_inv_ac_op_voltage_decimal,extracting_current_decimal,extracting_dc_ip_voltage_decimal,extracting_temp_decimal,extracting_software_ver_hex_ascii,Batterydata_battery_current_decimal_final,Batterydata_battery_voltage_decimal_final,Batterydata_Battery_soc_decimal_final,Batterydata_battery_soh_decimal_final,Batterydata_cell_min_voltage_decimal_final,Batterydata_cell_max_volatge_decimal_final,Batterydata_cell_max_temp_decimal_final,Batterydata_cycles_count_decimal_final,Batterydata_Total_battery_capcity_decimal_final,
+Batterydata_serial_number_ascii_final,Rectifier1_Ac_input_voltage_final,Rectifier1_Ac_input_Current_final,Rectifier1_AC_Frequency_final,Rectifier1_Status_final,Rectifier1_DC_Output_Voltage_final,Rectifier1_DC_Output_Current_final,Rectifier1_Ambient_Temperature_final,Rectifier1_Delta_Temperature_final,Rectifier1_HWGrpId_Ver_Rev_final,Rectifier1_Serial_num_final,
+Rectifier2_Ac_input_voltage_final,Rectifier2_Ac_input_Current_final,Rectifier2_AC_Frequency_final,Rectifier2_Status_final,Rectifier2_DC_Output_Voltage_final,Rectifier2_DC_Output_Current_final,Rectifier2_Ambient_Temperature_final,Rectifier2_Delta_Temperature_final,Rectifier2_HWGrpId_Ver_Rev_final,Rectifier2_Serial_num_final,
+Battery_data_battery_bank_estimated_backup_time_final,Battery_data_module_remaining_ah_final,Battery_data_battery_status_final,
+solar_ip_voltage_final,solar_ip_current_final,solar_status_final,solar_dc_op_voltage_final,solar_dc_op_current_final,solar_ambient_temp_final,solar_delta_temp_final,solar_HWGrpId_Ver_Rev_final,solar_serial_num_final)
+    VALUES (?,?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?, ?, ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+);
+
+     -- Execute the dynamic SQL statement to insert data
+    PREPARE insert_stmt FROM @insert_sql;
+    SET @deviceID = deviceID_val;
+    SET @datetime = datetime_val;
+    SET @leakage_sens = leakage_sens_val;
+    SET @rack_temp_sens = rack_temp_sens_val;
+    SET @ambient_temp_sens = ambient_temp_sens_val;
+    SET @smoke_sens = smoke_sens_val;
+    SET @ath_humi_sens = ath_humi_sens_val;
+    SET @Water_Leak_voltage = Water_Leak_voltage;
+    SET @Water_Leak_voltage_status = Water_Leak_voltage_status;
+    SET @ath_temp_sens = ath_temp_sens_val;
+    SET @door_sensor = door_sensor_val;
+    SET @door_lock_sensor = door_lock_sensor_val;
+    SET @fan_relay_status = fan_relay_status_val;
+    SET @fan_feedback = fan_feedback_val;
+    SET @relay_auxillary = relay_auxillary_val;
+    SET @master_key_lock_open = master_key_lock_open_val;
+    SET @wrong_password_system_locked = wrong_password_system_locked_val;
+    SET @low_battery_time = low_battery_time;
+	SET @input_voltage = input_voltage;
+	SET @output_voltage = output_voltage;
+    SET @system_voltage = system_voltage;
+    SET @system_load = system_load;
+    SET @MBD = MBD;
+    SET @BatteryInstantCapacity = BatteryInstantCapacity;
+    SET @SOC = SOC;
+    SET @TotalBatteryCurrent = TotalBatteryCurrent;
+    SET @NumberOfModulus = NumberOfModulus;
+    SET @ModulesCellVoltage = ModulesCellVoltage;
+    SET @ChargeOverCurrentL1 = ChargeOverCurrentL1;
+    SET @NumberOfSPVPanels = NumberOfSPVPanels;
+    SET @RatingOfSPVPanels = RatingOfSPVPanels;
+    SET @NumberOfPanelsConnected = NumberOfPanelsConnected;
+    SET @NumberOfFaultyPanels = NumberOfFaultyPanels;
+    SET @access_control_battery_soc = access_control_battery_soc;
+	SET @poweroff_accessed_userpwd = poweroff_accessed_userpwd;
+    SET @Battery_data = Battery_data;
+    SET @Inverter_data = Inverter_data;
+    SET @Solar_data = Solar_data;
+    SET @Rectifier1_data = Rectifier1_data;
+    SET @Rectifier2_data = Rectifier2_data;
+    SET @Alaram_status = Alaram_status;
+    SET @Battery_estimated_data = Battery_estimated_data;
+
+    SET @extracting_inv_serial_num_ascii = extracting_inv_serial_num_ascii;
+    SET @extracting_inv_status_decimal = extracting_inv_status_decimal;
+    SET @extracting_inv_ac_op_voltage_decimal = extracting_inv_ac_op_voltage_decimal;
+    SET @extracting_current_decimal = extracting_current_decimal;
+    SET @extracting_dc_ip_voltage_decimal = extracting_dc_ip_voltage_decimal;
+    SET @extracting_temp_decimal = extracting_temp_decimal;
+    SET @extracting_software_ver_hex_ascii = extracting_software_ver_hex_ascii;
+    SET @Batterydata_battery_current_decimal_final = Batterydata_battery_current_decimal_final;
+	SET @Batterydata_battery_voltage_decimal_final = Batterydata_battery_voltage_decimal_final;
+	SET @Batterydata_Battery_soc_decimal_final = Batterydata_Battery_soc_decimal_final;
+	SET @Batterydata_battery_soh_decimal_final = Batterydata_battery_soh_decimal_final;
+	SET @Batterydata_cell_min_voltage_decimal_final = Batterydata_cell_min_voltage_decimal_final;
+	SET @Batterydata_cell_max_volatge_decimal_final = Batterydata_cell_max_volatge_decimal_final;
+	SET @Batterydata_cell_max_temp_decimal_final = Batterydata_cell_max_temp_decimal_final;
+	SET @Batterydata_cycles_count_decimal_final = Batterydata_cycles_count_decimal_final;
+	SET @Batterydata_Total_battery_capcity_decimal_final = Batterydata_Total_battery_capcity_decimal_final;
+    SET @Batterydata_serial_number_ascii_final = Batterydata_serial_number_ascii_final;
+
+    SET @Rectifier1_Ac_input_voltage_final = Rectifier1_Ac_input_voltage_final;
+    SET @Rectifier1_Ac_input_Current_final = Rectifier1_Ac_input_Current_final;
+    SET @Rectifier1_AC_Frequency_final = Rectifier1_AC_Frequency_final;
+    SET @Rectifier1_Status_final = Rectifier1_Status_final;
+    SET @Rectifier1_DC_Output_Voltage_final = Rectifier1_DC_Output_Voltage_final;
+    SET @Rectifier1_DC_Output_Current_final = Rectifier1_DC_Output_Current_final;
+    SET @Rectifier1_Ambient_Temperature_final = Rectifier1_Ambient_Temperature_final;
+    SET @Rectifier1_Delta_Temperature_final = Rectifier1_Delta_Temperature_final;
+    SET @Rectifier1_HWGrpId_Ver_Rev_final = Rectifier1_HWGrpId_Ver_Rev_final;
+    SET @Rectifier1_Serial_num_final = Rectifier1_Serial_num_final;
+
+    SET @Rectifier2_Ac_input_voltage_final = Rectifier2_Ac_input_voltage_final;
+    SET @Rectifier2_Ac_input_Current_final = Rectifier2_Ac_input_Current_final;
+    SET @Rectifier2_AC_Frequency_final = Rectifier2_AC_Frequency_final;
+    SET @Rectifier2_Status_final = Rectifier2_Status_final;
+    SET @Rectifier2_DC_Output_Voltage_final = Rectifier2_DC_Output_Voltage_final;
+    SET @Rectifier2_DC_Output_Current_final = Rectifier2_DC_Output_Current_final;
+    SET @Rectifier2_Ambient_Temperature_final = Rectifier2_Ambient_Temperature_final;
+    SET @Rectifier2_Delta_Temperature_final = Rectifier2_Delta_Temperature_final;
+    SET @Rectifier2_HWGrpId_Ver_Rev_final = Rectifier2_HWGrpId_Ver_Rev_final;
+    SET @Rectifier2_Serial_num_final = Rectifier2_Serial_num_final;
+
+    SET @Battery_data_battery_bank_estimated_backup_time_final = Battery_data_battery_bank_estimated_backup_time_final;
+    SET @Battery_data_module_remaining_ah_final = Battery_data_module_remaining_ah_final;
+    SET @Battery_data_battery_status_final = Battery_data_battery_status_final;
+
+    SET @solar_ip_voltage_final = solar_ip_voltage_final;
+    SET @solar_ip_current_final = solar_ip_current_final;
+    SET @solar_status_final = solar_status_final;
+    SET @solar_dc_op_voltage_final = solar_dc_op_voltage_final;
+    SET @solar_dc_op_current_final = solar_dc_op_current_final;
+    SET @solar_ambient_temp_final = solar_ambient_temp_final;
+    SET @solar_delta_temp_final = solar_delta_temp_final;
+    SET @solar_HWGrpId_Ver_Rev_final = solar_HWGrpId_Ver_Rev_final;
+    SET @solar_serial_num_final = solar_serial_num_final;
+
+
+    EXECUTE insert_stmt USING
+        @deviceID,
+        @datetime,
+        @leakage_sens,
+        @rack_temp_sens,
+        @ambient_temp_sens,
+        @smoke_sens,
+        @ath_humi_sens,
+        @Water_Leak_voltage,
+        @Water_Leak_voltage_status,
+        @ath_temp_sens,
+        @door_sensor,
+        @door_lock_sensor,
+        @fan_relay_status,
+        @fan_feedback,
+        @relay_auxillary,
+        @master_key_lock_open,
+        @wrong_password_system_locked,
+        @low_battery_time,
+		@input_voltage,
+		@output_voltage,
+        @system_voltage,
+        @system_load,
+        @MBD,
+        @BatteryInstantCapacity,
+        @SOC,
+        @TotalBatteryCurrent,
+        @NumberOfModulus,
+        @ModulesCellVoltage,
+        @ChargeOverCurrentL1,
+        @NumberOfSPVPanels,
+        @RatingOfSPVPanels,
+        @NumberOfPanelsConnected,
+        @NumberOfFaultyPanels,
+        @access_control_battery_soc,
+        @poweroff_accessed_userpwd,
+        @Battery_data,
+        @Inverter_data,
+        @Solar_data,
+        @Rectifier1_data,
+        @Rectifier2_data,
+        @Alaram_status,
+        @Battery_estimated_data,
+        @extracting_inv_serial_num_ascii,
+        @extracting_inv_status_decimal,
+        @extracting_inv_ac_op_voltage_decimal,
+        @extracting_current_decimal,
+        @extracting_dc_ip_voltage_decimal,
+        @extracting_temp_decimal,
+        @extracting_software_ver_hex_ascii,
+        @Batterydata_battery_current_decimal_final,
+		@Batterydata_battery_voltage_decimal_final,
+		@Batterydata_Battery_soc_decimal_final,
+		@Batterydata_battery_soh_decimal_final,
+		@Batterydata_cell_min_voltage_decimal_final,
+		@Batterydata_cell_max_volatge_decimal_final,
+		@Batterydata_cell_max_temp_decimal_final,
+		@Batterydata_cycles_count_decimal_final,
+		@Batterydata_Total_battery_capcity_decimal_final,
+        @Batterydata_serial_number_ascii_final,
+        @Rectifier1_Ac_input_voltage_final,
+        @Rectifier1_Ac_input_Current_final,
+        @Rectifier1_AC_Frequency_final,
+        @Rectifier1_Status_final,
+        @Rectifier1_DC_Output_Voltage_final,
+        @Rectifier1_DC_Output_Current_final,
+        @Rectifier1_Ambient_Temperature_final,
+        @Rectifier1_Delta_Temperature_final,
+        @Rectifier1_HWGrpId_Ver_Rev_final,
+        @Rectifier1_Serial_num_final,
+        @Rectifier2_Ac_input_voltage_final,
+        @Rectifier2_Ac_input_Current_final,
+        @Rectifier2_AC_Frequency_final,
+        @Rectifier2_Status_final,
+        @Rectifier2_DC_Output_Voltage_final,
+        @Rectifier2_DC_Output_Current_final,
+        @Rectifier2_Ambient_Temperature_final,
+        @Rectifier2_Delta_Temperature_final,
+        @Rectifier2_HWGrpId_Ver_Rev_final,
+        @Rectifier2_Serial_num_final,
+        @Battery_data_battery_bank_estimated_backup_time_final,
+        @Battery_data_module_remaining_ah_final,
+        @Battery_data_battery_status_final,
+        @solar_ip_voltage_final,
+        @solar_ip_current_final,
+        @solar_status_final,
+        @solar_dc_op_voltage_final,
+        @solar_dc_op_current_final,
+        @solar_ambient_temp_final,
+        @solar_delta_temp_final,
+        @solar_HWGrpId_Ver_Rev_final,
+        @solar_serial_num_final;
+        
+
+    DEALLOCATE PREPARE insert_stmt;
+END

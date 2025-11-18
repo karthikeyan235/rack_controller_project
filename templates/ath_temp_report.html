@@ -1,0 +1,224 @@
+{% extends "base1.html" %}
+
+
+{% block content %}
+<div class="cont">
+    <div class="left">
+     <h4 class="report-title">ATH Temperature Threshold Events for Location: {{ DeviceID }}</h4>
+  <!-- Date Selection Form -->
+        <form class="date-picker-form" method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="start_date">From Date:</label>
+                <input type="date" id="from_date" name="from_date" value="{{ from_date }}" max="{{ to_date }}">
+            </div>
+        
+            <div class="form-group">
+                <label for="to_date">To Date:</label>
+                 <input type="date" id="to_date" name="to_date" value="{{ to_date }}" max="{{ to_date }}">
+            </div>
+        
+            <div class="form-group">
+                <input type="submit" value="Submit" class="submit-button">
+            </div>
+        </form>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+    </div>
+
+    {% if transitions %}
+    <div class="right">
+        <p>Showing events from <strong>{{ from_date }}</strong> to <strong>{{ to_date }}</strong></p>
+        <div class="tab">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Timestamp</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event, timestamp, duration in transitions %}
+                <tr>
+                    <td>{{ event }}</td>
+                    <td>{{ timestamp }}</td>
+                    <td>{{ duration|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+      
+    </div>
+    {% else %}
+    <p class="no-events-message">No events occurred during this time period.</p>
+
+    {% endif %}
+</div>
+<style>
+    .sidebar {
+    width: 15%;
+    height: 650px;
+    background-color: #f8f9fa;
+    box-shadow: rgba(14, 30, 37, 0.12) 0px 2px 4px 0px, rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
+    padding: 15px;
+    top: 0;
+    left: 0;
+}
+    .tab{
+        height: 450px;
+        overflow: auto;
+    }
+.report-subtitle{
+    text-align: center;
+    color: #2c3e50;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+.report-title {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+/* Form Styling */
+.date-picker-form {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+    
+}
+
+.form-group label {
+    font-size: 1rem;
+    color: #34495e;
+    margin-bottom: 5px;
+}
+
+.form-group input[type="date"] {
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+.form-group input[type="submit"] {
+    padding: 12px 20px;
+    background-color: #f5aa42;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.form-group input[type="submit"]:hover {
+    background-color: #f5aa42;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-group {
+        flex-direction: column;
+    }
+}
+.cont {
+    display: flex;
+}
+
+.left {
+    width: 30%;
+    padding: 10px;
+}
+
+.right {
+    width: 70%;
+    padding: 10px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+form label {
+    margin: 10px 0 5px;
+}
+
+form input {
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+form button {
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+form button:hover {
+    background-color: #f5aa42;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background-color: #f5aa42;
+    color: white;
+    top: 0;
+    position: static;
+}
+
+
+    .error {
+        color: red;
+        font-weight: bold;
+    }
+    
+    .no-events-message {
+        font-size: 16px; /* Adjust font size */
+        color: #ff6347; /* Tomato color for emphasis */
+        background-color: #f9f9f9; /* Light gray background */
+        border: 1px solid #ddd; /* Subtle border */
+        padding: 10px; /* Add padding around the text */
+        border-radius: 5px; /* Rounded corners */
+        text-align: center; /* Center align the text */
+        margin: 20px auto; /* Space around the message */
+        width: 50%; /* Center and control the width */
+        font-weight: bold; /* Make the text bold */
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1); /* Add a light shadow */
+    }
+</style>
+
+
+{% endblock %}

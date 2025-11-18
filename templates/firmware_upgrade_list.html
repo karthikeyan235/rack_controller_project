@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Font Awesome for icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<!-- Flex container to center the buttons side by side -->
+<div style="display: flex; justify-content: center; align-items: center; margin-top: 60px; gap: 30px; flex-wrap: wrap;">
+
+    <!-- Processor Upgrade Button -->
+    <a href="{% url 'dual_bin_file_upload' %}"
+       style="width: 180px; height: 180px; background-color: #007bff; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 26px; font-weight: 500; color: white; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.2s ease;"
+       onmouseover="this.style.transform='scale(1.05)'"
+       onmouseout="this.style.transform='scale(1)'">
+       
+        <!-- Icon for Processor -->
+        <i class="fas fa-microchip"></i>
+
+        <!-- Label text -->
+        <div style="font-size: 15px; margin-top: 6px;">Firmware Upgrade</div><br>
+
+        <!-- Last updated info (styled smaller inside button) -->
+        
+    </a>
+
+    <!-- HUPS Upgrade Button -->
+    <a href="{% url 'hups_bin_file_upload' %}"
+       style="width: 180px; height: 180px; background-color: rgb(120, 39, 196); border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 26px; font-weight: 500; color: white; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.2s ease;"
+       onmouseover="this.style.transform='scale(1.05)'"
+       onmouseout="this.style.transform='scale(1)'">
+
+        <i class="fas fa-battery-full"></i>
+        <div style="font-size: 15px; margin-top: 6px;">HUPS Upgrade</div><br>
+        
+    </a>
+
+    <a href="{% url 'firmware_upgrade_logs' %}"
+       style="width: 180px; height: 180px; background-color: #ea4335; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 26px; font-weight: 500; color: white; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.2s ease;"
+       onmouseover="this.style.transform='scale(1.05)'"
+       onmouseout="this.style.transform='scale(1)'">
+       
+        <!-- Icon for Processor -->
+        <i class="fas fa-microchip"></i>
+
+        <!-- Label text -->
+        <div style="font-size: 15px; margin-top: 6px;">Firmware Upgrade LOGS</div><br>
+
+        <!-- Last updated info (styled smaller inside button) -->
+       
+    </a>
+
+</div>
+
+{% endblock %}

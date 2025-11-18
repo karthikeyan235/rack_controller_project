@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .form-wrapper {
+        height: 100%;
+        overflow-y: auto;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40px 20px;
+        background-color: #f4f6f8;
+    }
+
+    .card {
+        background-color: #ffffff;
+        padding: 30px 25px;
+        border-radius: 10px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 500px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 25px;
+        font-size: 24px;
+    }
+
+    h3 {
+        margin-top: 30px;
+        margin-bottom: 15px;
+        font-size: 18px;
+        color: #333;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 5px;
+    }
+
+    ul {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 15px;
+    }
+
+    li {
+        color: red;
+        font-size: 14px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="password"],
+    input[type="file"] {
+        width: 100%;
+        padding: 10px 12px;
+        margin-bottom: 18px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+    }
+
+    input:focus {
+        border-color: #483dff;
+        outline: none;
+    }
+
+    /* Primary button (Signup) */
+    .btn-primary {
+        width: 100%;
+        padding: 12px;
+        background-color: #483dff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease-in-out;
+        margin-top: 5px;
+    }
+
+    .btn-primary:hover {
+        background-color: #3728e0;
+    }
+
+    /* Secondary button (Excel Import) */
+    .btn-secondary {
+        width: 100%;
+        padding: 12px;
+        background-color: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease-in-out;
+        margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    .download-link {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #007bff;
+        text-decoration: none;
+    }
+
+    .download-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .card {
+            padding: 20px 15px;
+        }
+
+        h2 {
+            font-size: 20px;
+        }
+    }
+</style>
+
+<div class="form-wrapper">
+    <div class="card">
+        <h2>Device Signup</h2>
+
+        {% if messages %}
+            <ul>
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <!-- Manual Entry Section -->
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="manual">
+            <label for="userid">User ID:*</label>
+            <input type="number" name="userid" required value="{{ request.POST.userid|default:'' }}" id="userid" oninput="limitInputLength(this, 4)">
+
+            <label for="username">Username:*</label>
+            <input type="text" name="username" required value="{{ request.POST.username|default:'' }}">
+
+            <label for="photo">Upload Photo (optional):</label>
+            <input type="file" name="photo" id="photo" accept="image/*">
+
+            <label for="password">Password:*</label>
+            <input type="number" name="password" required value="{{ request.POST.password|default:'' }}" id="password" oninput="limitInputLength(this, 4)">
+
+            <label for="DeviceID">Location ID:*</label>
+            <input type="number" name="DeviceID" required value="{{ request.POST.DeviceID|default:'' }}">
+
+            <button type="submit" class="btn-primary">Signup</button>
+        </form>
+
+        <!-- Excel Import Section -->
+        <h3>Or Import via Excel</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="excel">
+            <label for="excel_file">Upload Excel File:</label>
+            <input type="file" name="excel_file" id="excel_file" accept=".xls,.xlsx">
+
+            <button type="submit" class="btn-secondary">Import Excel</button>
+
+            <a href="{% url 'download_excel_template' %}" class="download-link" download>Download Sample Excel Template</a>
+        </form>
+    </div>
+</div>
+
+<script>
+    function limitInputLength(input, maxLength) {
+        if (input.value.length > maxLength) {
+            input.value = input.value.slice(0, maxLength);
+        }
+    }
+</script>
+{% endblock %}

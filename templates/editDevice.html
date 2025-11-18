@@ -1,0 +1,549 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* Container */
+    .cont {
+            background: #fff;
+            border-radius: 12px;
+            /* max-width: 1000px; */
+            width: 100%;
+            padding: 2rem;
+            /* box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3); */
+            height: 520px;
+            overflow: auto;
+        }
+
+        h4 {
+            text-align: center;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            color: #a1c4fd;
+            position: relative;
+        }
+
+        h4::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: #a1c4fd;
+            margin: 0.5rem auto 0;
+            border-radius: 3px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 30%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .form1 {
+            min-width: 30%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .toggle-label {
+            margin-left: 10px;
+        }
+          label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input[type="text"], 
+        input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #333;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, 
+        input[type="number"]:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        /* Toggle Switch Styling */
+        .label-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-labels {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .toggle-off {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .toggle-on {
+            font-size: 12px;
+            color: #4CAF50;
+        }
+        /* Button Styles */
+        .btn {
+            background: linear-gradient(45deg, #a1c4fd, #c2e9fb);
+            color: #1e2a38;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            align-self: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #c2e9fb, #a1c4fd);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(161, 196, 253, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row,
+            .toggle-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .form-group,
+            .toggle-group {
+                min-width: 100%;
+            }
+        }
+</style>
+
+<div class="cont">
+    <h4 style="text-align: center;">Location ID: {{ device.DeviceID }}</h4>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="id_site_name">Site Name:</label>
+                <input type="text" name="SiteName" id="id_site_name" value="{{ device.SiteName }}">
+            </div>
+            <div class="form-group">
+                <label for="Latitude">Latitude:</label>
+                <input type="text" name="Latitude" id="Latitude" value="{{ device.Latitude }}" oninput="validateFloatInput(this)">
+            </div>
+            <div class="form-group">
+                <label for="Longitude">Longitude:</label>
+                <input type="text" name="Longitude" id="Longitude" value="{{ device.Longitude }}" oninput="validateFloatInput(this)">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="host_name">Host Name:</label>
+                <input type="text" name="host_name" id="host_name" value="{{ device.host_name }}">
+            </div>
+            <div class="form-group">
+                <label for="Ip_addr">IP Address:</label>
+                <input type="text" name="Ip_addr" id="Ip_addr" value="{{ device.Ip_addr }}">
+            </div>
+            <div class="form-group">
+                <label for="Subnet">Subnet Mask:</label>
+                <input type="text" name="Subnet" id="Subnet" value="{{ device.Subnet }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="Default_gateway">Default Gateway:</label>
+                <input type="text" name="Default_gateway" id="Default_gateway" value="{{ device.Default_gateway }}">
+            </div>
+         
+        </div>
+
+        <!-- Add other toggle groups similarly -->
+        <!-- Example: Rack Temperature Sensor -->
+        <div class="form-row">
+           
+            <div class="form-group">
+                <label for="highThreshold">Rack Temperature High Threshold</label>
+                <input type="text" 
+                
+                class="form-control" 
+                id="rackHighThreshold" 
+                name="rack_temperature_sensor_high_threshold" 
+                value="{{ port_mapping.rack_temperature_sensor_high_threshold|default:'0.0' }}" 
+                oninput="validateFloatInput(this)">
+            </div>
+            <div class="form-group">
+                <label for="lowThreshold">Rack Temperature Low Threshold</label>
+                <input type="text" 
+                
+                class="form-control" 
+                id="rackLowThreshold" 
+                name="rack_temperature_sensor_low_threshold" 
+                value="{{ port_mapping.rack_temperature_sensor_low_threshold|default:'0.0' }}" 
+                oninput="validateFloatInput(this)">
+            </div>
+            <div class="form-group">
+                <div class="label-toggle-container">
+                    <label for="DIn1">Rack Temperature Sensor</label>
+                    <div class="toggle-labels">
+                        <span class="toggle-off">OFF</span>
+                        <label class="switch">
+                            <input type="checkbox" id="toggleSwitch" name="DIn2toggleSwitch" {% if port_mapping.rack_temperature_sensor %} checked {% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                        <span class="toggle-on">ON</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <div class="form-row">
+            
+                <!-- Ambient Temperature High Threshold Input -->
+                <div class="form-group">
+                    <label for="ambientHighThreshold">Ambient Temperature High Threshold</label>
+                    <input 
+                        type="text" 
+                        
+                        class="form-control" 
+                        id="ambientHighThreshold" 
+                        name="ambient_temperature_sensor_high_threshold" 
+                        value="{{ port_mapping.ambient_temperature_sensor_high_threshold|default:'0.0' }}"
+                        oninput="validateFloatInput(this)">
+                </div>
+            
+                <!-- Ambient Temperature Low Threshold Input -->
+                <div class="form-group">
+                    <label for="ambientLowThreshold">Ambient Temperature Low Threshold</label>
+                    <input 
+                        type="text" 
+                        
+                        class="form-control" 
+                        id="ambientLowThreshold" 
+                        name="ambient_temperature_sensor_low_threshold" 
+                        value="{{ port_mapping.ambient_temperature_sensor_low_threshold|default:'0.0' }}"
+                        oninput="validateFloatInput(this)">
+                </div>
+                  <!-- Ambient Temperature Sensor Toggle -->
+                  <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn1">Ambient Temperature Sensor</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSwitch" name="DIn3toggleSwitch" {% if port_mapping.ambient_temperature_sensor %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+ 
+                <!-- ATH Humidity High Threshold Input -->
+                <div class="form-group">
+                    <label for="athHumidityHighThreshold">ATH Humidity High Threshold</label>
+                    <input 
+                        type="text" 
+                       
+                        class="form-control" 
+                        id="athHumidityHighThreshold" 
+                        name="ath_humidity_sensor_high_threshold" 
+                        value="{{ port_mapping.ath_humidity_sensor_high_threshold|default:'0.0' }}"
+                        oninput="validateFloatInput(this)">
+                </div>
+            
+                <!-- ATH Humidity Low Threshold Input -->
+                <div class="form-group">
+                    <label for="athHumidityLowThreshold">ATH Humidity Low Threshold</label>
+                    <input 
+                        type="text" 
+                        
+                        class="form-control" 
+                        id="athHumidityLowThreshold" 
+                        name="ath_humidity_sensor_low_threshold" 
+                        value="{{ port_mapping.ath_humidity_sensor_low_threshold|default:'0.0' }}"
+                        oninput="validateFloatInput(this)">
+                </div>
+                   <!-- ATH Humidity Sensor Toggle -->
+                   <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn5">ATH Humidity Sensor</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSwitch" name="DIn5toggleSwitch" {% if port_mapping.ath_humidity_sensor %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+    
+            <div class="form-row">            
+                <!-- ATH Temperature High Threshold Input -->
+                <div class="form-group">
+                    <label for="athTemperatureHighThreshold">ATH Temperature Sensor High Threshold</label>
+                    <input 
+                        type="text" 
+                        
+                        class="form-control" 
+                        id="athTemperatureHighThreshold" 
+                        name="ath_temperature_sensor_high_threshold" 
+                        value="{{ port_mapping.ath_temperature_sensor_high_threshold|default:'0.0' }}"
+                        oninput="validateFloatInput(this)">
+                </div>
+            
+                <!-- ATH Temperature Low Threshold Input -->
+                <div class="form-group">
+                    <label for="athTemperatureLowThreshold">ATH Temperature Sensor Low Threshold</label>
+                    <input 
+                        type="text" 
+                        
+                        class="form-control" 
+                        id="athTemperatureLowThreshold" 
+                        name="ath_temperature_sensor_low_threshold" 
+                        value="{{ port_mapping.ath_temperature_sensor_low_threshold|default:'0.0' }}"
+                        oninput="validateFloatInput(this)">
+                </div>
+                  <!-- ATH Temperature Sensor Toggle -->
+                  <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn6">ATH Temperature Sensor</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input 
+                                    type="checkbox" 
+                                    id="toggleSwitch" 
+                                    name="DIn6toggleSwitch" 
+                                    {% if port_mapping.ath_temperature_sensor %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+               
+
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn1">Smoke Sensor</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSwitch" name="DIn4toggleSwitch" {% if port_mapping.smoke_sensor %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn1">Door Sensor</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSwitch" name="DIn7toggleSwitch" {% if port_mapping.door_sensor %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn1">Door Lock Sensor</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSwitch" name="DIn8toggleSwitch" {% if port_mapping.door_lock_sensor %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                </div>
+               
+            </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <div class="label-toggle-container">
+                            <label for="Humidity">Leakage Sensor</label>
+                            <div class="toggle-labels">
+                                <span class="toggle-off">OFF</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggleSwitch" name="DIn1toggleSwitch" {% if port_mapping.leakage_sensor %} checked {% endif %}>
+                                    <span class="slider"></span>
+                                </label>
+                                <span class="toggle-on">ON</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn1">Fan Feedback</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSwitch" name="DIn10toggleSwitch" {% if port_mapping.fan_feedback %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="label-toggle-container">
+                            <label for="DIn1">Relay Auxillary</label>
+                            <div class="toggle-labels">
+                                <span class="toggle-off">OFF</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggleSwitch" name="DIn11toggleSwitch" {% if port_mapping.relay_auxillary %} checked {% endif %}>
+                                    <span class="slider"></span>
+                                </label>
+                                <span class="toggle-on">ON</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+<div class="form-row">
+    <div class="form1">
+        <div class="label-toggle-container">
+            <label for="DIn1">Fan Relay Status</label>
+            <div class="toggle-label">
+                <span class="toggle-off">OFF</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggleSwitch" name="DIn9toggleSwitch" {% if port_mapping.fan_relay_status %} checked {% endif %}>
+                    <span class="slider"></span>
+                </label>
+                <span class="toggle-on">ON</span>
+            </div>
+        </div>
+    </div>
+</div>
+        <div class="form-row">
+            <button type="submit" class="btn">Save Changes</button>
+        </div>
+
+
+    </form>
+</div>
+
+<script>
+    function validateFloatInput(input) {
+        // Get the input value
+        const value = input.value;
+
+        // Regular expression to match float values up to three decimal places
+        const floatRegex = /^\d+(\.\d{0,10})?$/;
+
+        // Check if the value matches the float pattern
+        if (!floatRegex.test(value)) {
+            // Remove the last character if the value doesn't match
+            input.value = value.slice(0, -1);
+        }
+    }
+</script>
+
+{% endblock %}

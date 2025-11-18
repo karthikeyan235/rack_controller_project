@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+
+/* Container Styles */
+.cont {
+    max-width: 600px;
+    margin: auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Heading Styles */
+h2 {
+    text-align: center;
+    color: #333;
+}
+
+/* Style each label and input field */
+label {
+        font-weight: bold;
+        color: #555;
+    }
+
+    input[type="text"], input[type="number"], select {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0 16px 0;
+        display: block;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+/* Message Styles */
+.messages {
+    list-style-type: none;
+    padding: 0;
+}
+
+.messages li {
+    background-color: #e7f3fe; /* Light blue background */
+    color: #31708f; /* Dark blue text */
+    padding: 10px;
+    margin-bottom: 10px;
+    border-left: 5px solid #31708f; /* Left border for emphasis */
+}
+.errorlist {
+    list-style-type: none;
+    padding: 0;
+}
+.errorlist li {
+    
+    color: lightcoral; /* Dark blue text */
+    padding: 10px;
+    margin-bottom: 10px;
+    border-left: 5px solid #31708f; /* Left border for emphasis */
+}
+/* Form Fields Styles */
+.form-fields {
+    margin-bottom: 20px; /* Space below the form fields */
+}
+
+.form-fields p {
+    margin-bottom: 15px; /* Space between individual fields */
+}
+
+/* Button Group Styles */
+.button-group {
+    display: flex; /* Use flexbox for button alignment */
+    justify-content: space-between; /* Space between buttons */
+}
+
+/* Button Styles */
+.btn {
+    display: inline-block;
+    padding: 10px 15px;
+    font-size: 16px;
+    text-decoration: none; /* Remove underline from links */
+}
+
+.btn-primary {
+    background-color: rgb(66, 233, 245); /* Bootstrap primary color */
+    color: white;
+    border: rgb(66, 233, 245);
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: rgb(66, 233, 245); /* Darker shade on hover */
+}
+
+.btn-secondary {
+    background-color: #6c757d; /* Bootstrap secondary color */
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268; /* Darker shade on hover */
+}
+</style>
+<div class="cont">
+    <h2>Map Locations to User</h2>
+    <form method="post" class="mapping-form">
+        {% csrf_token %}
+        
+        <!-- Display messages if present -->
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <!-- Render the form fields -->
+        <div class="form-fields">
+            {{ form.as_p }}
+        </div>
+        
+        <!-- Submit and cancel buttons -->
+        <div class="button-group">
+            <button type="submit" class="btn btn-primary">Save Mapping</button>
+            <a href="{% url 'map' %}" class="btn btn-secondary">Cancel</a> <!-- Link to the list view of mappings -->
+        </div>
+    </form>        
+</div>
+{% endblock %}

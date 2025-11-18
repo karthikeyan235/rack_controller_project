@@ -1,0 +1,915 @@
+{% extends "base1.html" %}
+
+{% block content %}
+
+<style>
+  /* Container to mimic a table */
+.table-like {
+    display: table;
+    width: 100%;
+    border-spacing: 10px; /* Optional spacing between rows */
+}
+
+/* Row styling */
+.row {
+    display: table-row;
+}
+
+/* Left cell (acts like a table cell) */
+.cell-left {
+    display: table-cell;
+    text-align: left;
+    font-weight: bold;
+    vertical-align: middle;
+    width: 40%; /* Adjust as needed */
+    padding-right: 10px; /* Add spacing between left and right cells */
+}
+
+/* Right cell (acts like a table cell) */
+.cell-right {
+    display: table-cell;
+    text-align: left;
+    vertical-align: middle;
+}
+  .popup-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.sidebar {
+    width: 15%;
+    height: 1250px;
+    background-color: #f8f9fa;
+    box-shadow: rgba(14, 30, 37, 0.12) 0px 2px 4px 0px, rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
+    padding: 15px;
+    top: 0;
+    left: 0;
+}
+.popup-content {
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.popup-content button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.popup-content button:hover {
+    background: #0056b3;
+}
+  /* General Styling */
+.form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 400px;
+    margin: auto;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Label Styling */
+label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+/* Toggle Switch */
+.custom-switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+}
+
+.custom-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.custom-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 34px;
+}
+
+.custom-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+input:checked + .custom-slider {
+    background-color: #28a745;
+}
+
+input:checked + .custom-slider:before {
+    transform: translateX(24px);
+}
+
+/* Button Styling */
+.btn {
+    background-color: #007bff;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-align: center;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .form-container {
+        max-width: 100%;
+        padding: 1rem;
+    }
+    .form-group label {
+        font-size: 0.9rem;
+    }
+    .btn {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+    }
+}
+
+ .dashboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 10px;
+}
+
+.box {
+  background-color: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  width: 18%; /* Adjust to fit 4 boxes in a row */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.box h3 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.box p {
+  font-size: 1rem;
+  margin: 5px 0;
+}
+
+.fan-status {
+  font-weight: bold;
+}
+
+/* Door Status Styles */
+#door-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+/* Door Lock Status Styles */
+#door-lock-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+#door-block-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+
+#door-master-key-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+/* Water Leak Detection Styles */
+#water-leak-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+/* Smoke Detection Status Styles */
+#smoke-detect-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+/* Green for safe status */
+.green {
+    color: green; /* Green text color for safe status */
+}
+
+/* Red for alert status */
+.red {
+    color: red; /* Red text color for alert status */
+}
+.box {
+  background-color: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  width: 18%; /* Adjust to fit 4 boxes in a row */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.login-history {
+  /* margin-top: 30px; */
+  background-color: #f4f6f9;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 5px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.table-responsive {
+    width: 100%;
+    height: 170px;
+    overflow-x: auto;
+
+}
+ table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+ table th,
+ table td {
+  padding: 12px 15px;
+  text-align: left;
+}
+
+ table thead {
+  background-color: #343a40;
+  color: white;
+    text-transform: uppercase;
+    position: sticky;
+    top: 0;
+    font-size: small;
+}
+
+ table tbody tr:nth-child(odd) {
+  background-color: #f2f2f2;
+}
+
+ table tbody tr:nth-child(even) {
+  background-color: #fff;
+}
+
+ table tbody tr:hover {
+  background-color: #dcdcdc;
+}
+
+ table td {
+  border-bottom: 1px solid #ddd;
+}
+
+
+table td:nth-child(3):contains('Failed') {
+  color: red;
+}
+#rack-humidity ,#rack-temp, #ambient-temp{
+  font-weight: bold;
+
+}
+.on {
+      color: green;
+    }
+    .off {
+      color: red;
+    }
+    .Fault {
+      color: orange;
+    }
+
+  .version-container {
+  position: fixed; /* Fixed at the bottom-right corner */
+  bottom: 10px;
+  right: 10px;
+  display: none; /* Hidden by default */
+}
+
+.hover-target {
+  width: 20px;
+  height: 20px;
+  background-color: #333;
+  color: #fff;
+  text-align: center;
+  line-height: 20px;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+
+}
+
+.version-info {
+  margin-top: 5px;
+  background-color: #f4f4f4; /* Light gray background */
+  padding: 10px;
+  font-size: 14px;
+  color: #555; /* Gray text */
+  border-radius: 5px;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2); /* Subtle shadow */
+  opacity: 0; /* Hidden by default */
+  pointer-events: none; /* Prevent interaction when hidden */
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+  transform: translateY(10px); /* Slide down slightly when hidden */
+
+}
+
+.version-container:hover .version-info {
+  opacity: 1; /* Make visible on hover */
+  pointer-events: auto;
+  transform: translateY(0); /* Reset position */
+
+}
+</style>
+
+<div class="dashboard">
+  <div class="box" id="rack-box">
+    <h3>Location ID: <span id="device-id">{{DeviceID}}</span></h3>
+    <h3>Rack Status</h3>
+    <p>Rack Humidity: <span id="rack-humidity">0</span>%</p>
+    <p>Rack Temperature: <span id="rack-temp">0</span>°C</p>
+    <h3>Ambient Temp</h3>
+    <p>Ambient Temperature: <span id="ambient-temp">0</span>°C</p>
+
+  </div>
+  
+  <div class="box" id="ambient-box">
+    <h3>Fan Status</h3>
+    <p>Fan 1: <span class="fan-status" id="fan1"></span></p>
+    <p>Fan 2: <span class="fan-status" id="fan2"></span></p>
+    <p>Fan 3: <span class="fan-status" id="fan3"></span></p>
+    <p>Fan 4: <span class="fan-status" id="fan4"></span></p>
+    <p>Fan 5: <span class="fan-status" id="fan5"></span></p>
+    <p>Fan 6: <span class="fan-status" id="fan6"></span></p>
+  </div>
+  
+  <div class="box" id="door-box">
+    <h3>Door Status</h3>
+    <p>Door: <span id="door-status"></span></p>
+    <p>Door Lock: <span id="door-lock-status"></span></p>
+    <p>Access reader status: <span id="door-block-status"></span></p>
+    <p>Door opened from master key: <span id="door-master-key-status"></span></p>
+
+    
+    <form method="post" class="form-container">
+      {% csrf_token %}
+      <div class="form-row">
+          <div class="form-group">
+              <label for="DIn2toggleSwitch">Relay 1</label>
+              <label class="custom-switch">
+                  <input type="checkbox" id="DIn2toggleSwitch" name="DIn2toggleSwitch" {% if relay1_status == '1' %} checked {% endif %} {% if not request.user.is_staff %} disabled {% endif %}>
+                  <span class="custom-slider"></span>
+              </label>
+          </div>
+  
+          <div class="form-group">
+              <label for="DIn3toggleSwitch">Relay 2</label>
+              <label class="custom-switch">
+                  <input type="checkbox" id="DIn3toggleSwitch" name="DIn3toggleSwitch" {% if relay2_status == '1' %} checked {% endif %} {% if not request.user.is_staff %} disabled {% endif %}>
+                  <span class="custom-slider"></span>
+              </label>
+          </div>
+  
+          <div class="form-group">
+              <label for="DIn4toggleSwitch">Unlock Device</label>
+              <label class="custom-switch">
+                  <input type="checkbox" id="DIn4toggleSwitch" name="DIn4toggleSwitch" {% if door_unlock_reset_status == '1' %} checked {% endif %}>
+                  <span class="custom-slider"></span>
+              </label>
+          </div>
+      </div>
+      {% if request.user.is_staff %}
+      <div class="form-row">
+          <button type="submit" class="btn">Save Changes</button>
+      </div>
+      {% endif %}
+  </form>
+  
+  </div>
+  
+
+
+
+
+  
+  <div class="box" id="security-box">
+    <h3>Water & Smoke Detection</h3>
+    <p>Water Leak: <span id="water-leak-status">Not Detected</span></p>
+    <p>Smoke Detection: <span id="smoke-detect-status">Not Detected</span></p>
+  </div>
+
+
+
+  <div class="box" id="hups-box">
+    <h3 style="font-size: 18px; text-align: center; margin-bottom: 10px">
+      UPS Parameters
+    </h3>
+    <br />
+    <div style="display: flex; font-weight: bold; margin-bottom: 10px">
+      <span style="flex: 1">Parameter</span>
+      <span style="flex: 1">Value</span>
+    </div>
+    <div style="display: flex; margin: 10px 0">
+      <span style="flex: 1">Input Voltage:</span>
+      <span style="flex: 1; margin: 10px 0"
+        ><span id="input-voltage">0</span> V</span
+      >
+    </div>
+    <div style="display: flex; margin: 10px 0">
+      <span style="flex: 1">Output Voltage:</span>
+      <span style="flex: 1; margin: 10px 0"
+        ><span id="output-voltage">0</span> V</span
+      >
+    </div>
+    
+    <div style="display: flex; margin: 10px 0">
+      <span style="flex: 1">% Battery Backup Time Left:</span>
+      <span style="flex: 1; margin: 25px 0"
+        ><span id="backup-time">0</span> Min</span
+      >
+    </div>
+
+    
+  </div>
+
+</div>
+
+<!-- Login History Div -->
+<div class="login-history">
+<h3>Login History - Rack Access</h3>
+<div class="table-responsive">
+<table border="1">
+  <thead>
+    <tr>
+      <th>UserID</th>
+      <th>Login Time</th>
+      <th>Logout Time</th>
+      <th>User uploaded image</th>
+      <th>Login Image</th> <!-- Added First Image column -->
+      <th>Latest Image</th>  <!-- Added Last Image column -->
+  </tr>
+  </thead>
+  <tbody id="login-history-body">
+      <!-- Dynamic data will be inserted here -->
+  </tbody>
+</table>
+<div id="no-access-message" style="display: none; color: red; font-size: 16px; font-weight: bold; text-align: center; padding: 10px; border: 1px solid red; background-color: #f8d7da; margin-top: 20px;">
+    No user accessed this rack
+</div>
+
+</div>
+<h3>Master key - Access</h3>
+<div id="master-key-div" class="table-like">
+  <!-- Table structure to display Date/Time and Latest Photo -->
+  <table>
+    <thead>
+      <tr>
+        <th>Date/Time</th>
+        <th>Latest Photo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td id="master-key-datetime"></td>
+        <td id="master-key-photo"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="version-container">
+  <div class="hover-target">v</div>
+  <div class="version-info">Version-1.0</div>
+</div>
+
+</div>
+
+<script>
+  var deviceid = '{{DeviceID}}'
+ // Fetch data from API
+ function getdata() {
+      fetch(`/dashboard_api/${deviceid}`)
+      .then(response => response.json())
+      .then(data => {
+          console.log(data);
+          fetchData(data);
+      })
+      .catch(error => console.error('Error fetching site settings:', error));
+  }
+// Function to fetch data from the API
+async function fetchData(data) {
+    // Update the DOM with fetched data
+    document.getElementById('device-id').innerText = data.DeviceID;
+
+
+    document.getElementById('input-voltage').innerText = data.input_voltage;
+    document.getElementById('output-voltage').innerText = data.output_voltage;
+    document.getElementById('backup-time').innerText = data.low_battery_time;
+    
+    document.getElementById('rack-humidity').innerText = data.ath_humidity_sensor;
+    document.getElementById('rack-temp').innerText = data.rack_temperature_sensor;
+    document.getElementById('ambient-temp').innerText = data.ambient_temperature_sensor;
+
+    // Update fan statuses
+    const fanFeedback = data.fan_feedback; // Assuming this is a string of binary digits
+    const fanrelay = data.fan_relay_status;
+    const accessdetails = data.accessdetails_ins;
+    const userImages = data.user_images;
+
+    let status = [];
+
+    // Matching feedback with relay status and setting fan status
+    if (fanFeedback[0] === fanrelay[0]) {
+      status[0] = fanFeedback[0] === '1' ? 'ON' : 'OFF';
+    } else {
+      status[0] = 'Fault';
+    }
+    if (fanFeedback[1] === fanrelay[0]) {
+      status[1] = fanFeedback[1] === '1' ? 'ON' : 'OFF';
+    } else {
+      status[1] = 'Fault';
+    }
+    if (fanFeedback[2] === fanrelay[0]) {
+      status[2] = fanFeedback[2] === '1' ? 'ON' : 'OFF';
+    } else {
+      status[2] = 'Fault';
+    }
+    if (fanFeedback[3] === fanrelay[1]) {
+      status[3] = fanFeedback[3] === '1' ? 'ON' : 'OFF';
+    } else {
+      status[3] = 'Fault';
+    }
+    if (fanFeedback[4] === fanrelay[1]) {
+      status[4] = fanFeedback[4] === '1' ? 'ON' : 'OFF';
+    } else {
+      status[4] = 'Fault';
+    }
+    if (fanFeedback[5] === fanrelay[2]) {
+      status[5] = fanFeedback[5] === '1' ? 'ON' : 'OFF';
+    } else {
+      status[5] = 'Fault';
+    }
+
+    // Apply color coding for each fan status
+    for (let i = 0; i < fanFeedback.length; i++) {
+      let fanElement = document.getElementById(`fan${i + 1}`); // Target the corresponding fan element by ID
+      fanElement.innerText = status[i]; // Set the text inside the <span>
+
+      // Apply color classes
+      if (status[i] === 'ON') {
+        fanElement.classList.add('on');
+        fanElement.classList.remove('off', 'Fault');
+      } else if (status[i] === 'OFF') {
+        fanElement.classList.add('off');
+        fanElement.classList.remove('on', 'Fault');
+      } else {
+        fanElement.classList.add('Fault');
+        fanElement.classList.remove('on', 'off');
+      }
+    }
+
+    // Update door and lock status
+    const doorStatus = data.door_sensor === '1' ? 'Open' : 'Closed';
+    document.getElementById('door-status').innerText = doorStatus;
+    document.getElementById('door-status').className = doorStatus === 'Closed' ? 'green' : 'red';
+
+    const doorLockStatus = data.door_lock_sensor === '0' ? 'Locked' : 'Unlocked';
+    document.getElementById('door-lock-status').innerText = doorLockStatus;
+    document.getElementById('door-lock-status').className = doorLockStatus === 'Locked' ? 'green' : 'red';
+
+    const doorblockStatus = data.wrong_password_system_locked === '1' ? 'Blocked' : 'Unblocked';
+    document.getElementById('door-block-status').innerText = doorblockStatus;
+    document.getElementById('door-block-status').className = doorblockStatus === 'Blocked' ? 'red' : 'green';
+
+
+    const doormasterkeyStatus = data.master_key_lock_open === '1' ? 'Opened with master key' : 'not opened';
+    document.getElementById('door-master-key-status').innerText = doormasterkeyStatus;
+    document.getElementById('door-master-key-status').className = doormasterkeyStatus === 'Opened with master key' ? 'red' : 'green';
+         // Handle Water Leakage Sensor
+        const waterLeakStatus = data.leakage_sensor === '1' ? 'Alarm' : 'Healthy';
+        const waterLeakElement = document.getElementById('water-leak-status');
+        waterLeakElement.innerText = waterLeakStatus;
+        waterLeakElement.className = waterLeakStatus === 'Healthy' ? 'green' : 'red';
+
+        if (data.leakage_sensor === '1') {
+            showPopup("Warning: Water leakage detected! Please take immediate action.");
+        }
+
+        // Handle Smoke Sensor
+        const smokeDetectStatus = data.smoke_sensor === '1' ? 'Alarm' : 'Healthy';
+        const smokeDetectElement = document.getElementById('smoke-detect-status');
+        smokeDetectElement.innerText = smokeDetectStatus;
+        smokeDetectElement.className = smokeDetectStatus === 'Healthy' ? 'green' : 'red';
+
+        if (data.smoke_sensor === '1') {
+            showPopup("Warning: Smoke detected! Evacuate immediately and investigate the source.");
+        }
+
+       const tableBody = document.getElementById('login-history-body');
+     const noAccessMessage = document.getElementById('no-access-message');  // Get the "No user access" message element
+        // Check the wrong_password_system_locked value
+        const web = data.door_unlock_reset_status_web;
+      //  console.log(web);
+
+// Get references to elements
+const toggleSwitch = document.getElementById("DIn4toggleSwitch");
+const doorBox = document.getElementById("door-box");
+
+// Handle Wrong Password System Lock
+if (data.wrong_password_system_locked === "1") {
+   
+    toggleSwitch.disabled = false;
+
+    // Show a popup
+    showPopup("System locked due to incorrect password attempts. Access denied!");
+} else if (data.wrong_password_system_locked === "0") {
+    // Enable the toggle switch
+  // Disable the toggle switch
+   toggleSwitch.checked = false;
+    toggleSwitch.disabled = true;
+    // Handle Loading Animation
+    if (web === "1") {
+        startLoading(doorBox);
+    } else {
+        stopLoading(doorBox);
+    }
+}
+              // Handle Wrong Password System Lock
+// if (data.wrong_password_system_locked === "0") {
+//     const toggleSwitch = document.getElementById("DIn4toggleSwitch");
+//     toggleSwitch.checked = false;
+//     toggleSwitch.disabled = true; // Make the switch read-only
+
+//     // Show a popup
+//     showPopup("Warning: System is locked due to incorrect password attempts!");
+// }
+// Handle Loading Animation
+
+// Start loading when door_unlock_reset_status_web is "1"
+if (data.door_unlock_reset_status_web === "1") {
+    startLoading(doorBox);
+}
+
+// Stop loading when wrong_password_system_locked is "0"
+if (data.wrong_password_system_locked === "0") {
+    stopLoading(doorBox);
+}
+
+
+// Function to start loading
+function startLoading(element) {
+  // Create a spinner overlay if not already present
+  if (!element.querySelector(".loading-overlay")) {
+      const loadingOverlay = document.createElement("div");
+      loadingOverlay.className = "loading-overlay";
+
+      // Create spinner
+      const spinner = document.createElement("div");
+      spinner.className = "spinner";
+      loadingOverlay.appendChild(spinner);
+
+      // Create and add the message
+      const message = document.createElement("div");
+      message.className = "loading-message"; // You can style this class in CSS
+      message.textContent = "Unlocking, please wait...";
+      loadingOverlay.appendChild(message);
+
+      // Add overlay to the target element
+      element.style.position = "relative"; // Ensure relative positioning
+      element.appendChild(loadingOverlay);
+  }
+}
+
+// Function to stop loading
+function stopLoading(element) {
+    const loadingOverlay = element.querySelector(".loading-overlay");
+    if (loadingOverlay) {
+        loadingOverlay.remove();
+    }
+}
+
+// CSS for loading animation
+const style = document.createElement("style");
+style.innerText = `
+    .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-top: 4px solid #3498db; /* Spinner color */
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite; /* Spinner animation */
+}
+
+.loading-message {
+    margin-top: 10px; /* Space between spinner and message */
+    font-size: 16px; /* Font size for the message */
+    font-weight: bolder;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+`;
+document.head.appendChild(style);
+
+
+// Clear existing table rows to avoid appending duplicates
+tableBody.innerHTML = '';
+
+// Check if accessdetails is empty
+if (accessdetails.length === 0) {
+  // Show the "No user access" message
+  noAccessMessage.style.display = 'block';
+} else {
+  // Hide the "No user access" message if there are records
+  noAccessMessage.style.display = 'none';
+
+  // Insert updated login history data
+  // Update login history data
+accessdetails.forEach(detail => {
+  const row = document.createElement('tr');
+
+  // Base URL for media files
+  const mediaUrl = "/media/";
+
+  // Retrieve user image data safely
+  const userImagesData = userImages[detail.user_id] || {}; // Defaults to empty object if images are missing
+
+  // Construct clickable first and last images
+  const firstImage = userImagesData.first_image 
+      ? `<a href="${mediaUrl}${userImagesData.first_image}" target="_blank">
+            <img src="${mediaUrl}${userImagesData.first_image}" width="150" height="100" />
+         </a>`
+      : 'No Image for this timeframe';
+
+  const lastImage = userImagesData.last_image 
+      ? `<a href="${mediaUrl}${userImagesData.last_image}" target="_blank">
+            <img src="${mediaUrl}${userImagesData.last_image}" width="150" height="100" />
+         </a>`
+      : 'No Image for this timeframe';
+
+  // User photo handling with path verification
+  const userPhotoPath = `${mediaUrl}${detail.user_photo || ''}`;
+  
+  const userPhoto = detail.user_photo
+      ? `<img src="${userPhotoPath}" alt="User Photo" style="width: 100px; height: auto;">`
+      : 'No image uploaded';
+
+  // Construct the table row
+  row.innerHTML = `
+      <td>${detail.user_id}</td>
+      <td>${detail.login_datetime}</td>
+      <td>${detail.logout_datetime}</td>
+      <td>${userPhoto}</td>
+      <td>${firstImage}</td>
+      <td>${lastImage}</td>
+  `;
+  
+  tableBody.appendChild(row);
+});
+
+}
+const deviceId = data.DeviceID; // Get the DeviceID from the data
+const mediaUrl = `/media/uploads/${deviceId}/`; // Construct the URL based on DeviceID
+const masterKeyDiv = document.getElementById('master-key-div'); // Div container for master key data
+
+// Get references to table cells
+const datetimeCell = document.getElementById('master-key-datetime');
+const photoCell = document.getElementById('master-key-photo');
+
+// Clear existing content in the table
+datetimeCell.innerHTML = '';
+photoCell.innerHTML = '';
+
+// Populate table cells with data
+if (data.master_key_last_photo && data.master_key_last_photo_datetime) {
+    // Full image path
+    const fullImagePath = `${mediaUrl}${data.master_key_last_photo}`;
+
+    // Set the Date/Time cell
+    datetimeCell.innerText = data.master_key_last_photo_datetime;
+
+    // Set the Latest Photo cell with an image link
+    photoCell.innerHTML = `
+        <a href="${fullImagePath}" target="_blank">
+            <img src="${fullImagePath}" alt="Master Key Image" width="150" height="100">
+        </a>
+    `;
+} else {
+    // If no data, display a message
+    datetimeCell.innerText = 'No Data Available';
+    photoCell.innerText = 'No Image Available';
+}
+
+}
+
+
+getdata();
+setInterval(getdata, 10000);
+// Function to show a popup
+function showPopup(message) {
+    // Check if a popup already exists
+    if (document.querySelector(".popup-modal")) return;
+
+    const modal = document.createElement("div");
+    modal.className = "popup-modal";
+
+    const content = document.createElement("div");
+    content.className = "popup-content";
+    content.innerHTML = `<p>${message}</p><button onclick="closePopup(this)">OK</button>`;
+
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+}
+
+// Function to close the popup
+function closePopup(button) {
+    const modal = button.closest(".popup-modal");
+    if (modal) modal.remove();
+}
+
+
+// Add this script to your page
+
+document.addEventListener("scroll", function () {
+
+  const versionContainer = document.querySelector(".version-container");
+
+  if (window.scrollY > 200) { // Adjust scroll value as needed
+
+    versionContainer.style.display = "block";
+
+  } else {
+
+    versionContainer.style.display = "none";
+
+  }
+
+});
+</script>
+{% endblock %}

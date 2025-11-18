@@ -1,0 +1,391 @@
+{% extends "base1.html" %}
+
+
+{% block content %}
+<div class="cont">
+    <div class="left">
+     <h4 class="report-title">Rack Temperature Threshold Events for Location: {{ DeviceID }}</h4>
+  <!-- Date Selection Form -->
+        <form class="date-picker-form" method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="start_date">From Date:</label>
+                <input type="date" id="from_date" name="from_date" value="{{ from_date }}" max="{{ to_date }}">
+            </div>
+        
+            <div class="form-group">
+                <label for="to_date">To Date:</label>
+                 <input type="date" id="to_date" name="to_date" value="{{ to_date }}" max="{{ to_date }}">
+            </div>
+        
+            <div class="form-group">
+                <input type="submit" value="Submit" class="submit-button">
+            </div>
+        </form>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+    </div>
+
+    {% if transitions %}
+    <div class="right">
+        <p>Showing events from <strong>{{ from_date }}</strong> to <strong>{{ to_date }}</strong></p>
+        <div class="tab">
+            <button id="downloadExcelBtn" 
+    class="submit-button" 
+    style="background-color: #4CAF50; /* Green background */
+           border: none;              /* Remove border */
+           color: white;              /* White text */
+           padding: 10px 20px;         /* Top-bottom 10px, left-right 20px padding */
+           text-align: center;         /* Center the text */
+           text-decoration: none;      /* No underline */
+           display: inline-block;      /* Keep it inline */
+           font-size: 16px;             /* Font size */
+           margin-top: 10px;            /* Margin from top */
+           cursor: pointer;             /* Cursor looks like a hand on hover */
+           border-radius: 8px;          /* Rounded corners */
+           transition: background-color 0.3s;"> <!-- Smooth transition on hover -->
+    Download in Excel
+</button>
+        <table>
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Timestamp</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event, timestamp, duration in transitions %}
+                <tr>
+                    <td>{{ event }}</td>
+                    <td>{{ timestamp }}</td>
+                    <td>{{ duration|default:"-" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    </div>
+    {% else %}
+    <p class="no-events-message">No events occurred during this time period.</p>
+
+    {% endif %}
+</div>
+<style>
+    .sidebar {
+    width: 15%;
+    height: 650px;
+    background-color: #f8f9fa;
+    box-shadow: rgba(14, 30, 37, 0.12) 0px 2px 4px 0px, rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
+    padding: 15px;
+    top: 0;
+    left: 0;
+}
+    .tab{
+        height: 450px;
+        overflow: auto;
+    }
+.report-subtitle{
+    text-align: center;
+    color: #2c3e50;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+.report-title {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+/* Form Styling */
+.date-picker-form {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+    
+}
+
+.form-group label {
+    font-size: 1rem;
+    color: #34495e;
+    margin-bottom: 5px;
+}
+
+.form-group input[type="date"] {
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+.form-group input[type="submit"] {
+    padding: 12px 20px;
+    background-color: #f5aa42;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.form-group input[type="submit"]:hover {
+    background-color: #f5aa42;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-group {
+        flex-direction: column;
+    }
+}
+.cont {
+    display: flex;
+}
+
+.left {
+    width: 30%;
+    padding: 10px;
+}
+
+.right {
+    width: 70%;
+    padding: 10px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+form label {
+    margin: 10px 0 5px;
+}
+
+form input {
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+form button {
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+form button:hover {
+    background-color: #f5aa42;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background-color: #f5aa42;
+    color: white;
+    top: 0;
+    position: static;
+}
+
+
+    .error {
+        color: red;
+        font-weight: bold;
+    }
+    
+    .no-events-message {
+        font-size: 16px; /* Adjust font size */
+        color: #ff6347; /* Tomato color for emphasis */
+        background-color: #f9f9f9; /* Light gray background */
+        border: 1px solid #ddd; /* Subtle border */
+        padding: 10px; /* Add padding around the text */
+        border-radius: 5px; /* Rounded corners */
+        text-align: center; /* Center align the text */
+        margin: 20px auto; /* Space around the message */
+        width: 50%; /* Center and control the width */
+        font-weight: bold; /* Make the text bold */
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1); /* Add a light shadow */
+    }
+</style>
+
+
+<!-- Importing the xlsx library to handle Excel file creation and download -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script> 
+
+<script>
+// Add click event listener to the button when user clicks "Download Excel"
+document.getElementById('downloadExcelBtn').addEventListener('click', function () {
+
+    // Step 1: Find the HTML table on the page that needs to be exported
+    var table = document.querySelector('.tab table'); 
+    // This will select the first <table> inside a <div class="tab">
+
+    // Step 2: Convert the HTML table into an Excel sheet inside a workbook
+    var workbook = XLSX.utils.table_to_book(table, { sheet: "Events" });
+    // 'table_to_book' creates a workbook object from the table
+    // 'sheet: "Events"' names the Excel sheet as "Events"
+
+    // Step 3: Get the deviceid from your backend (rendered using template engine like Django/Jinja2)
+    var deviceid = "{{DeviceID}}"; 
+    // '{{deviceid}}' will be replaced with actual device ID by server before sending to browser
+
+    // Step 4: Construct the filename using the deviceid
+    var filename = "Rack_Temperature_Events-" + deviceid + ".xlsx";
+    // This will create a filename like Ambient_Temperature_Events-12345.xlsx
+
+    // Step 5: Write the workbook to a file and automatically trigger download
+    XLSX.writeFile(workbook, filename);
+    // This will create the Excel file and start downloading it with the generated filename
+});
+</script>
+   
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+old view - 
+
+@login_required(login_url='login')
+def rack_temperature_events(request, DeviceID):
+    today = datetime.today().date()
+
+    # Calculate the date one month back
+    one_month_back = today - timedelta(days=15)  # Approximate 1 month as 15 days for testing
+
+    # Format the dates as YYYY-MM-DD for compatibility with the date input
+    default_from_date = one_month_back.strftime("%Y-%m-%d")
+    default_to_date = today.strftime("%Y-%m-%d")
+
+    from_date = default_from_date
+    to_date = default_to_date
+
+    error = None
+    transitions = []
+
+    try:
+        # Fetch threshold values for the given DeviceID
+        sensor_config = SensorConfig.objects.get(DeviceID=DeviceID)
+        high_threshold = float(sensor_config.rack_temperature_sensor_high_threshold)
+        low_threshold = float(sensor_config.rack_temperature_sensor_low_threshold)
+    except SensorConfig.DoesNotExist:
+        error = f"No configuration found for DeviceID {DeviceID}"
+        return render(request, 'rack_temp_report.html', {
+            'DeviceID': DeviceID,
+            'transitions': transitions,
+            'from_date': from_date,
+            'to_date': to_date,
+            'error': error,
+        })
+
+    if request.method == 'POST':
+        # Retrieve posted dates or use defaults
+        from_date = request.POST.get('from_date', default_from_date)
+        to_date = request.POST.get('to_date', default_to_date)
+
+        if not from_date or not to_date:
+            error = 'Please provide both From Date and To Date.'
+        else:
+            try:
+                # Add one day to the to_date for inclusive range
+                to_date_parsed = make_aware(datetime.strptime(to_date, "%Y-%m-%d")) + timedelta(days=1) - timedelta(microseconds=1)
+                from_date_parsed = make_aware(datetime.strptime(from_date, "%Y-%m-%d"))
+
+                table_name = f'tbl_alarm_{DeviceID}'
+                query = f"""
+                    SELECT datetime, rack_temp_sens 
+                    FROM {table_name}
+                    WHERE rack_temp_sens IS NOT NULL
+                    AND datetime BETWEEN %s AND %s
+                    ORDER BY datetime
+                """
+
+                with connection.cursor() as cursor:
+                    cursor.execute(query, [from_date_parsed, to_date_parsed])
+                    results = cursor.fetchall()
+
+                    previous_value = None
+                    high_start_time = None
+                    low_start_time = None
+
+                    for datetimee, rack_temp in results:
+                        temp = float(rack_temp)
+
+                        # High threshold exceeded
+                        if temp > high_threshold:
+                            if previous_value != "HIGH":
+                                if high_start_time:
+                                    duration = datetimee - high_start_time
+                                    transitions.append(("High Threshold Exceeded", high_start_time, duration))
+                                high_start_time = datetimee
+                                transitions.append(("High Threshold Exceeded", datetimee, None))
+                                previous_value = "HIGH"
+
+                        # Low threshold exceeded
+                        elif temp < low_threshold:
+                            if previous_value != "LOW":
+                                if low_start_time:
+                                    duration = datetimee - low_start_time
+                                    transitions.append(("Low Threshold Exceeded", low_start_time, duration))
+                                low_start_time = datetimee
+                                transitions.append(("Low Threshold Exceeded", datetimee, None))
+                                previous_value = "LOW"
+
+                        # Back to normal
+                        else:
+                            if previous_value == "HIGH" and high_start_time:
+                                duration = datetimee - high_start_time
+                                transitions.append(("High Threshold Returned to Normal", datetimee, duration))
+                                high_start_time = None
+
+                            if previous_value == "LOW" and low_start_time:
+                                duration = datetimee - low_start_time
+                                transitions.append(("Low Threshold Returned to Normal", datetimee, duration))
+                                low_start_time = None
+
+                            previous_value = "NORMAL"
+
+            except Exception as e:
+                error = str(e)
+
+    return render(request, 'rack_temp_report.html', {
+        'DeviceID': DeviceID,
+        'transitions': transitions,
+        'from_date': from_date,
+        'to_date': to_date,
+        'error': error,
+    })

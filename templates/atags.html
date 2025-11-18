@@ -1,0 +1,83 @@
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"  />
+
+<div class="link-row">
+    <a href="{% url 'map' %}" class="nav-link {% if request.resolver_match.url_name == 'map' %}active{% endif %}"><i class="fa-solid fa-map-pin"></i> Map View</a>
+    <a href="{% url 'device_details' %}" class="nav-link {% if request.resolver_match.url_name == 'device_details' %}active{% endif %}"><i class="fa-solid fa-satellite-dish"></i>Devices Details</a>
+
+</div>
+
+
+
+<style>
+    .fa-solid{
+    font-size: 16px;
+}
+/* Style for grey links */
+.grey-link {
+    background-color:rgb(138, 193, 158); !important ;
+    color: white !important; /* Gray color */
+    cursor: default;
+}
+
+.grey-link:hover {
+    color: #5a6268; /* Slightly darker gray on hover */
+}
+
+.nav-link.active {
+    font-weight: bold;
+    color: #007bff; /* Keep the active link as blue */
+}
+
+ /* Link row container */
+.link-row {
+    /* display: flex; */
+    justify-content: space-around;
+    background-color: #f8f8f8;
+    padding: 6px;
+    /* border-bottom: 1px solid #ccc; */
+}
+
+/* Individual link styling */
+.link-row .nav-link {
+    display: inline-block;
+    padding: 5px 6px;
+    /* margin: 0 5px; */
+    text-align: center;
+    color: #333;
+    text-decoration: none;
+    font-size: smaller;
+    font-weight: 600;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    transition: background-color 0.3s, border 0.3s, color 0.3s;
+}
+
+/* Hover effect for each link */
+.link-row .nav-link:hover {
+    background-color: #8bc34a;
+    border-color: #bbb;
+}
+
+/* Active link styling */
+.link-row .nav-link.active {
+    background-color:rgb(138, 193, 158);  /* Green background for active tab */
+    color: white;
+    border-color: #7cb342; /* Darker green border for the active tab */
+}
+
+/* Responsive design: Stack links vertically on small screens */
+@media screen and (max-width: 768px) {
+    .link-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .link-row .nav-link {
+        margin-bottom: 10px;
+    }
+}
+
+</style>
+{% endblock %}

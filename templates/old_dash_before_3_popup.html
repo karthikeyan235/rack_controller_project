@@ -1,0 +1,1771 @@
+{% extends "base1.html" %}
+{% load static %}
+
+{% block content %}
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .sidebar {
+            width: 200px;
+            background: #ffffff;
+            padding: 20px;
+            box-shadow: 2px 0px 5px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0097a7;
+            margin-bottom: 30px;
+        }
+        .menu li {
+            list-style: none;
+            padding: 15px 0;
+            font-size: 16px;
+            cursor: pointer;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        .menu li i {
+            margin-right: 10px;
+            color: #0097a7;
+        }
+        .menu li:hover {
+            color: #0097a7;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        .device-info {
+            display: flex;
+            background: white;
+            width:70%;
+            height:35vh;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+
+        .device-container {
+            display: flex;               /* Use flexbox for horizontal layout */
+            gap: 30px;                   /* Space between the two sections */
+            align-items: flex-start;     /* Align items to the top */
+        
+        }
+        
+        .accessreaderstatus {
+            border: 1px solid #ccc;      /* Optional: light border for clarity */
+            padding: 15px;
+            height:35vh;
+            
+            border-radius: 10px;
+            background-color: white;   /* Light background */
+            display: flex; 
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+
+        }
+        
+        .device-image img {
+            max-width: 100px;            /* Limit image width */
+            height: auto;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .device-details {
+            margin-left: 20px;
+            flex: 1;
+        }
+        .device-details button {
+            background: #0097a7;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .device-status {
+            text-align: right;
+        }
+        .overview button {
+            background: none;
+            border: none;
+            font-size: 16px;
+            margin-right: 10px;
+            cursor: pointer;
+            padding: 10px;
+        }
+        .overview .active {
+            border-bottom: 3px solid #0097a7;
+            font-weight: bold;
+        }
+        .device-command {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+            flex: 1;
+            text-align: center;
+            min-width: 140px;
+        }
+        .alarm-container {
+            background: #ebebeb;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .alarm-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .alarm-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+        }
+
+        .alarm-header .icon {
+            width: 40px;
+            height: 40px;
+            background: #dff0fd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+
+        .alarm-header h3 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .alarm-header p {
+            margin: 2px 0;
+            color: gray;
+            font-size: 14px;
+        }
+
+        .alarm-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            background-color: #fdfdfd;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            justify-content: space-around;
+          }
+          
+          /* Each fan block */
+          .alarm-item {
+            width: 130px;
+            height: 120px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            text-align: center;
+            padding: 15px 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+          }
+
+          .alarm-item p {
+            margin-top: 10px;
+            font-weight: 500;
+            color: #333;
+            font-size: 16px;
+          }
+          
+          /* Fan status text */
+          .alarm-item strong span {
+            font-size: 14px;
+            display: inline-block;
+            margin-top: 5px;
+          }
+          
+          /* Fan status colors */
+          .ON {
+            color: green;
+            font-weight: bold;
+          }
+          .OFF {
+            color: #FFBF00;
+            font-weight: bold;
+          }
+          .Fault {
+            color: red;
+            font-weight: bold;
+            animation: blink 1s infinite;
+          }
+          
+          @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.2; }
+            100% { opacity: 1; }
+          }
+
+        
+
+        .alarm-item img {
+            width: 30px;
+            height: 30px;
+            margin-bottom: 5px;
+        }
+
+        .lock-icon {
+            font-size: 18px;
+            color: gray;
+            cursor: pointer;
+        }
+        .content {
+            overflow-y: auto; /* Enables vertical scrolling */
+            overflow-x: hidden; /* Prevents horizontal scroll */
+            padding: 10px; /* Adds space inside */
+            border: 1px solid #ccc; /* Optional border for clarity */
+            background: #f9f9f9; /* Light background */
+        }
+
+        .water-leak {
+            font-size: 30px;          /* Size of the droplet */
+            color: #007bff;           /* Blue color for water */
+            animation: drip 1.2s infinite ease-in-out; /* Apply custom animation */
+        }
+    
+        @keyframes drip {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(10px);  /* Drip downward */
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .animated-fire {
+            font-size: 30px;           /* Size of the flame */
+            color: #ff4500;            /* Orange-red fire color */
+            animation: flicker 1s infinite alternate;  /* Apply flicker animation */
+        }
+    
+        @keyframes flicker {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            25% {
+                transform: scale(1.05);
+                opacity: 0.9;
+            }
+            50% {
+                transform: scale(0.95);
+                opacity: 0.85;
+            }
+            75% {
+                transform: scale(1.1);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .ringing-bell {
+            font-size: 30px;                /* Bell size */
+            color: #f0ad4e;                 /* Optional yellow/orange bell color */
+            animation: ring 1s infinite ease-in-out;  /* Apply animation */
+            transform-origin: top center;  /* Makes it swing from the top */
+        }
+    
+        @keyframes ring {
+            0% { transform: rotate(0); }
+            10% { transform: rotate(15deg); }
+            20% { transform: rotate(-10deg); }
+            30% { transform: rotate(12deg); }
+            40% { transform: rotate(-8deg); }
+            50% { transform: rotate(10deg); }
+            60% { transform: rotate(-6deg); }
+            70% { transform: rotate(8deg); }
+            80% { transform: rotate(-4deg); }
+            90% { transform: rotate(6deg); }
+            100% { transform: rotate(0); }
+        }
+        .box {
+            width:100%;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .box h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .upscontent {
+            display: flex;
+            flex-wrap: wrap;              /* Allow wrapping */
+            justify-content: center;      /* Center items horizontally */
+            column-gap: 100px;            /* Horizontal spacing between columns */
+            row-gap: 20px;                /* Vertical spacing between rows */
+            padding: 20px;
+            background: #fafafa;
+            border: 1px solid #ccc;
+        }
+
+    
+
+        .parameter {
+            width: 250px;                 /* Fixed width ensures symmetry */
+            display: flex;
+            align-items: center;
+            gap: 10px;                    /* Space between icon and content */
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon {
+            width: 30px;
+            height: 30px;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .status {
+            font-size: 14px;
+            color: gray;
+        }
+        .form-container {
+            background: white; /* white background like .device-info and .card */
+            padding: 5px; /* equal padding */
+            border-radius: 10px; /* soft rounded corners */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* subtle shadow like others */
+            margin-bottom: 20px; /* spacing from the next section */
+        }
+        
+        /* Optional: if you want form-group alignment to be cleaner */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px; /* space between toggle switches */
+            margin-top: 10px;
+            align-items: center;
+        }
+        
+        /* Each switch group styling */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        /* Style the Save button like other buttons */
+        .form-row .btn {
+            background: #0097a7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* Optional hover effect for better interactivity */
+        .form-row .btn:hover {
+            background-color: #007c8c;
+        }
+
+        .login-history {
+            margin-top: 40px; /* Adds space above the section */
+            padding: 20px;
+            background-color: #ffffff; /* White background for clarity */
+            border-radius: 12px; /* Smooth corners */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Soft shadow */
+          }
+          
+          /* Heading for sections */
+          .login-history h3 {
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #0097a7; /* Blue line under heading */
+            padding-bottom: 6px;
+          }
+          
+          /* Makes table scrollable on small screens */
+          .table-responsive {
+            overflow-x: auto;
+          }
+          
+          /* Styling for both login and master key tables */
+          .login-history table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+          }
+          
+          /* Table header row */
+          .login-history th {
+            background-color: #0097a7; /* Blue header background */
+            color: white;
+            text-align: left;
+            padding: 12px;
+            font-size: 16px;
+          }
+          
+          /* Table data cells */
+          .login-history td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            font-size: 15px;
+            color: #333;
+          }
+          
+          /* Hover effect on table rows */
+          .login-history tr:hover {
+            background-color: #f1f1f1;
+          }
+          
+          /* No access alert styling */
+          #no-access-message {
+            display: none;
+            color: #721c24;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            border: 1px solid #f5c6cb;
+            background-color: #f8d7da;
+            margin-top: 20px;
+            border-radius: 8px;
+          }
+          
+          /* Version container styling */
+          .version-container {
+            position: fixed; /* Fixed at bottom right */
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: monospace;
+          }
+          
+          /* The "v" hover button */
+          .hover-target {
+            background-color: #0097a7;
+            color: white;
+            width: 32px;
+            height: 32px;
+            text-align: center;
+            line-height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+          }
+          
+          /* Hover effect on version button */
+          .hover-target:hover {
+            background-color: #0097a7;
+          }
+          
+          /* Version info text (visible beside the hover button) */
+          .version-info {
+            background-color: #ecf0f1;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #333;
+          }
+          /* Door Status Styles */
+#door-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+#rack-temp{
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+#ambient-temp{
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+#rack-humidity{
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+
+/* Door Lock Status Styles */
+#door-lock-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+#door-block-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+
+#door-master-key-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+/* Water Leak Detection Styles */
+#water-leak-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+/* Smoke Detection Status Styles */
+#smoke-detect-status {
+    font-weight: bold; /* Bold text for emphasis */
+}
+
+/* Green for safe status */
+.green {
+    color: green; /* Green text color for safe status */
+}
+
+/* Red for alert status */
+.red {
+    color: red; /* Red text color for alert status */
+}
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.form-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Toggle Switch */
+.custom-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.custom-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.custom-slider {
+    position: absolute;
+    cursor: pointer;
+    background-color:#ccc;
+    border-radius: 24px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transition: 0.4s;
+}
+.custom-sliderr {
+    position: absolute;
+    cursor: pointer;
+    background-color:green;
+    border-radius: 24px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transition: 0.4s;
+}
+
+.custom-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+.custom-sliderr:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+
+
+input:checked + .custom-slider {
+    background-color: #28a745;
+}
+
+input:checked + .custom-slider:before {
+    transform: translateX(24px);
+}
+
+input:checked + .custom-sliderr {
+    background-color: red;
+}
+
+input:checked + .custom-sliderr:before {
+    transform: translateX(24px);
+}
+
+/* Button Styling */
+.btn {
+    background-color: #007bff;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-align: center;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
+.popup-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.popup-content {
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.popup-content button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.popup-content button:hover {
+    background: #0056b3;
+}
+
+
+.icon-glow {
+    color: #f1c40f; /* bright yellow */
+    animation: glow 1s infinite alternate;
+    margin-right: 5px;
+  }
+
+  @keyframes glow {
+    from {
+      text-shadow: 0 0 5px #f1c40f;
+    }
+    to {
+      text-shadow: 0 0 20px #f39c12, 0 0 30px #f39c12;
+    }
+  }
+
+  .flood-icon {
+    font-size: 48px;         /* Make it bigger */
+    color: #00bfff;          /* Water-like color */
+    animation: wavePulse 1.5s infinite;
+  }
+  
+  @keyframes wavePulse {
+    0%   { transform: translateY(0); opacity: 1; }
+    50%  { transform: translateY(-5px); opacity: 0.7; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  .temp-fail-icon {
+    color: red;                       /* Red for failure/heat */
+    font-size: 28px;
+    animation: heatPulse 1.2s infinite;
+  }
+  
+  @keyframes heatPulse {
+    0% { transform: scale(1); color: red; }
+    50% { transform: scale(1.2); color: orange; }
+    100% { transform: scale(1); color: red; }
+  }
+
+
+  .high-temp-icon {
+    color: #ff4500;                  /* Bright orange/red color */
+    font-size: 30px;
+    animation: tempGlow 1.5s infinite ease-in-out;
+  }
+  
+  @keyframes tempGlow {
+    0%   { transform: scale(1); color: #ff4500; text-shadow: 0 0 5px red; }
+    50%  { transform: scale(1.2); color: #ff6347; text-shadow: 0 0 15px orange; }
+    100% { transform: scale(1); color: #ff4500; text-shadow: 0 0 5px red; }
+  }
+
+  
+.fa-spin {
+    animation: spin 2s linear infinite !important;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  #master-key-div {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+
+
+/* fan temp settingst */
+.fan-temp-display {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.temp-values {
+    display: flex;
+    justify-content: center;
+    gap: 50px; /* spacing between temperature items */
+    margin-bottom: 20px;
+}
+
+/* Individual temperature item box */
+.temp-item {
+    background-color: #f0f0f0;
+    padding: 15px 20px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    min-width: 150px;
+}
+
+.temp-item p {
+    margin: 0;
+    font-weight: 500;
+    color: #333;
+}
+.temp-item span {
+    font-weight: bold;
+    color: #000;
+}
+
+.edit-button {
+    padding: 8px 16px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.edit-button:hover {
+    background-color: #0056b3;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 15%;
+    left: 35%;
+    width: 30%;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-form h3 {
+    margin-bottom: 20px;
+    text-align: center;
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #444;
+}
+
+.form-group input {
+    width: 30%;
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.save-btn, .cancel-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.save-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.save-btn:hover {
+    background-color: #218838;
+}
+
+.cancel-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.cancel-btn:hover {
+    background-color: #c82333;
+}
+
+
+
+
+
+
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="device-container" style="
+        display: flex; /* Make it a flex container */
+        flex-direction: row;
+        gap: 20px;
+        justify-content: center;
+        align-items: stretch; /* Important: this makes children the same height */
+        
+    ">
+    
+            <div class="device-info">
+        <div class="device-image">
+            <img src="{% static 'Images/rackimagefromexicom.jpg' %}" alt="Device">
+        </div>
+        <div class="device-details">
+            <p>Location ID: <strong><span id="device-id">Not Detected</span></strong></p>
+    
+            <p>
+                Firmware Version: 
+                <strong><span id="firmware-version">1.0</span></strong>
+            </p>
+            <p>
+                Checksum: 
+                <strong><span id="Checksum-num">EB88CFE4</span></strong>
+            </p>
+        </div>
+    
+        <div class="device-status">
+            <p>Last Updated: <span id="packet-date-time">Not Detected</span></p>
+    
+            <!-- Start of Master Key Photo Section -->
+            <div id="master-key-div" style="text-align: left;">
+                <h5 style="margin: 0 0 3px 0;">Camera Capture:</h5>
+                <h5 id="photo-last-updated-datetime" style="margin: 0 0 3px 0; font-weight: 500;"></h5>
+                <table>
+                    <tbody>
+                        <tr>
+                            <td id="master-key-photo"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- End of Master Key Photo Section -->
+    
+        </div>
+    </div>
+        
+            <div class="accessreaderstatus" style="
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* Optional - keeps button/form at bottom */
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background-color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 5px; /* Adds spacing inside */
+            box-sizing: border-box;
+        ">
+            <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+                <img src="{% static 'Images/5134545.png' %}" alt="Keypad Icon" style="width: 40px; height: 35px;">
+            </div>
+        
+            <p style="margin: 5px 0 0 0; font-size: 14px; font-weight: 500;">Access reader status:</p>
+        
+            <strong style="font-size: 14px;">
+                <span id="door-block-status">Not Detected</span>
+            </strong>
+        
+            <form method="post" class="form-container" id="door-box" style="width: 100%; height: 60%;">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="door_unlock_form">
+        
+                <!-- Flex container for toggle -->
+                <div style="
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    gap: 60px;
+                    margin-bottom: 8px;
+                ">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <label for="DIn4toggleSwitch" style="margin-bottom: 5px; font-size: 13px; font-weight: 500;">
+                            Unlock Device
+                        </label>
+                        <label class="custom-switch">
+                            <input type="checkbox" id="DIn4toggleSwitch" name="DIn4toggleSwitch"
+                                {% if door_unlock_reset_status == '1' %} checked {% endif %}>
+                            <span class="custom-slider"></span>
+                        </label>
+                    </div>
+                </div>
+        
+                {% if request.user.is_staff %}
+                <div>
+                    <button type="submit" class="btn" style="
+                        padding: 8px 16px;
+                        background-color: #007bff;
+                        color: white;
+                        border: none;
+                        border-radius: 5px;
+                        cursor: pointer;
+                        font-size: 13px;
+                    ">
+                        Apply
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+        
+    
+        </div>
+        <h3>Overview</h3>
+        <div class="overview">
+            <button class="active">Device Command</button>
+        </div>
+        <div class="device-command" id="ambient-box">
+            <div class="card"><i class="fas fa-thermometer-half"></i> Inside Temperature: <br><strong style="color: black;"><br><span id="rack-temp">Not Detected</span>°C</strong></div>
+            <div class="card"><i class="fas fa-sun"></i> Outside Temperature: <br><strong style="color: black;"><br><span id="ambient-temp">Not Detected</span>°C</strong></div>
+            <div class="card"><i class="fas fa-tint"></i> Rack Humidity: <br><strong style="color: black;"><br><span id="rack-humidity">Not Detected</span>%</strong></div>
+            <div class="card"><i class="fas fa-door-open"></i> Door Status: <br><strong><br><span id="door-status">Not Detected</span></strong></div>
+            
+            
+        </div>
+<br>
+            <h2>Alarm Signals</h2>
+    
+            <!-- Emergency Control -->
+            <div class="alarm-card">
+                <div class="alarm-header">
+                    <div style="display: flex; align-items: center;">
+                        <div class="icon">
+                            <!-- Font Awesome bell icon -->
+                            <i class="fas fa-bell ringing-bell"></i>
+                        </div>
+                        <div>
+                            <h3>Emergency Control</h3>
+                        </div>
+                    </div>
+                </div>
+    
+                <div class="alarm-content">
+                    <div class="alarm-item">
+                        <i class="fas fa-fire animated-fire"></i>
+                        <p>Smoke/Fire</p>
+                        <strong><span id="smoke-detect-status">Not Detected</span></strong>
+                    </div>
+
+
+                    <div class="alarm-item">
+                        <i class="fas fa-bolt icon-glow"></i>
+                        <p>High Voltage</p>
+                        <strong><span id="High-Voltage">Not Detected</span></strong>
+                    </div>
+                    
+                    
+
+                    <div class="alarm-item">
+                        <i class="fas fa-droplet water-leak"></i>
+                        <p style="margin: 2px; padding: 0;">Water Leakage</p><br>
+                        <strong><span id="water-leak-voltage">Not Detected</span></strong>
+                    </div>
+
+                    <div class="alarm-item">
+                        <i class="fas fa-water flood-icon"></i>
+                        <p style="margin: 2px; padding: 0;">Flood</p>
+                        <strong><span id="water-leak-status">Not Detected</span></strong>
+                    </div>
+
+                    
+
+                    <div class="alarm-item">
+                        <i class="fas fa-temperature-high temp-fail-icon"></i>
+                        <p style="margin: -2px; padding: 0;">Temperature Fail</p><br>
+                        <strong><span id="Temperature-Fail">Not Detected</span></strong>
+                    </div>
+
+                    <div class="alarm-item">
+                        <i class="fas fa-temperature-high high-temp-icon"></i>
+                        <p style="margin: -2px; padding: 0;">High Temperature</p><br>
+                        <strong><span id="High-Temperature">Not Detected</span></strong>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Fan Control -->
+            <div class="alarm-card">
+                <div class="alarm-header">
+                    <div style="display: flex; align-items: center;">
+                        <div class="icon">
+                            <i class="fas fa-fan fa-spin" style="font-size: 30px;color:blue;"></i>
+                        </div>
+                        <div>
+                            <h3>Fan Status</h3>
+         
+                        </div>
+                    </div>
+                    
+                </div>
+    
+                <div class="alarm-content">
+                    <div class="alarm-item">
+                        <i class="fas fa-fan" style="font-size: 30px;"></i>
+                        <p><strong>Fan 1</strong></p>
+                        <strong><span id="fan1">Not Detected</span></strong>
+                    </div>
+                    <div class="alarm-item">
+                        <i class="fas fa-fan" style="font-size: 30px;"></i>
+                        <p><strong>Fan 2</strong></p>
+                        <strong><span id="fan2">Not Detected</span></strong>
+                    </div>
+                    <div class="alarm-item">
+                        <i class="fas fa-fan" style="font-size: 30px;"></i>
+                        <p><strong>Fan 3</strong></p>
+                        <strong><span id="fan3">Not Detected</span></strong>
+                    </div>
+                    <div class="alarm-item">
+                        <i class="fas fa-fan" style="font-size: 30px;"></i>
+                        <p><strong>Fan 4</strong></p>
+                        <strong><span id="fan4">Not Detected</span></strong>
+                    </div>
+                    <div class="alarm-item">
+                        <i class="fas fa-fan" style="font-size: 30px;"></i>
+                        <p><strong>Fan 5</strong></p>
+                        <strong><span id="fan5">Not Detected</span></strong>
+                    </div>
+                    <div class="alarm-item">
+                        <i class="fas fa-fan" style="font-size: 30px;"></i>
+                        <p><strong>Fan 6</strong></p>
+                        <strong><span id="fan6">Not Detected</span></strong>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="overview">
+                <button class="active">Relay settings</button>
+            </div>
+    
+            <!-- Form start -->
+            <form method="post" class="form-container" style="text-align: center;" id="door-box">
+                {% csrf_token %}
+
+                <input type="hidden" name="form_type" value="relay_form">
+                
+                <!-- Flex container for side-by-side toggles -->
+                <div style="display: flex; justify-content: center; align-items: center; gap: 250px;">
+                
+                    <!-- Relay 1 Toggle -->
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <!-- Label for Relay 1 -->
+                        <label for="DIn2toggleSwitch">Relay 1</label>
+                        <!-- Switch for Relay 1 -->
+                        <label class="custom-switch">
+                            <input type="checkbox" id="DIn2toggleSwitch" name="DIn2toggleSwitch" 
+                                {% if relay1_status == '1' %} checked {% endif %}
+                                {% if not request.user.is_staff %} disabled {% endif %}>
+                            <span class="custom-slider"></span>
+                        </label>
+                    </div>
+                
+                    <!-- Relay 2 Toggle -->
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <!-- Label for Relay 2 -->
+                        <label for="DIn3toggleSwitch">Relay 2</label>
+                        <!-- Switch for Relay 2 -->
+                        <label class="custom-switch">
+                            <input type="checkbox" id="DIn3toggleSwitch" name="DIn3toggleSwitch" 
+                                {% if relay2_status == '1' %} checked {% endif %}
+                                {% if not request.user.is_staff %} disabled {% endif %}>
+                            <span class="custom-slider"></span>
+                        </label>
+                    </div>
+                
+                    <!-- Unlock Device Toggle -->
+                    {% comment %} <div style="display: flex; flex-direction: column; align-items: center;">
+                        <!-- Label for Unlock Device -->
+                        <label for="DIn4toggleSwitch">Unlock Device</label>
+                        <!-- Switch for Unlock Device -->
+                        <label class="custom-switch">
+                            <input type="checkbox" id="DIn4toggleSwitch" name="DIn4toggleSwitch" 
+                                {% if door_unlock_reset_status == '1' %} checked {% endif %}>
+                            <span class="custom-slider"></span>
+                        </label>
+                    </div> {% endcomment %}
+                
+                </div>
+            
+                <!-- Save button visible only for staff users -->
+                {% if request.user.is_staff %}
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn" style="padding: 10px 20px;">Apply</button>
+                </div>
+                {% endif %}
+            
+            </form>
+
+
+            <div class="overview">
+    <button class="active">Fan Temperature Setting</button>
+</div>
+
+<!-- Display Section -->
+<div id="fan-temp-display" class="fan-temp-display">
+    <div class="temp-values">
+        <div class="temp-item">
+            <p>Temperature 1 (°C): <span id="fan1-val">25</span></p>
+        </div>
+        <div class="temp-item">
+            <p>Temperature 2 (°C): <span id="fan2-val">35</span></p>
+        </div>
+        <div class="temp-item">
+            <p>Temperature 3 (°C): <span id="fan3-val">60</span></p>
+        </div>
+    </div>
+    <button class="edit-button" onclick="openForm()">Edit</button>
+</div>
+
+<!-- Hidden Form Modal -->
+<div id="editFormModal" class="modal">
+    <form method="post" class="modal-form" id="door-box">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="fan_temp_form">
+
+        <h3>Update Fan Temperature Settings</h3>
+
+        <!-- Input for Fan 1 Temperature -->
+        <div class="form-group">
+            <label for="fan1_temp">Temperature 1 (°C):</label>
+            <input type="number" step="0.1" name="fan1_temp" id="fan1_temp" required>
+        </div>
+
+        <!-- Input for Fan 2 Temperature -->
+        <div class="form-group">
+            <label for="fan2_temp">Temperature 2 (°C):</label>
+            <input type="number" step="0.1" name="fan2_temp" id="fan2_temp" required>
+        </div>
+
+        <!-- Input for Fan 3 Temperature -->
+        <div class="form-group">
+            <label for="fan3_temp">Temperature 3 (°C):</label>
+            <input type="number" step="0.1" name="fan3_temp" id="fan3_temp" required>
+        </div>
+
+        <!-- Buttons -->
+        {% if request.user.is_staff %}
+        <div class="form-buttons">
+            <button type="submit" class="save-btn">Save</button>
+            <button type="button" class="cancel-btn" onclick="closeForm()">Cancel</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+
+
+<!-- DOOR LOCKED -->
+
+            <div class="overview">
+                <button class="active">Door Unlocking Setting</button>
+            </div>
+    
+            <!-- Form container -->
+<div style="position: relative;">
+    <!-- Loading overlay (hidden by default) -->
+    <div id="form-loading-overlay"
+         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+                background-color: rgba(255, 255, 255, 0.7); z-index: 10; display: none; 
+                justify-content: center; align-items: center; font-weight: bold; font-size: 18px;">
+        Door Lock Status Changing, Please wait...
+    </div>
+
+    <!-- Form start -->
+    <form method="post" class="form-container" id="door-box" style="position: relative; z-index: 1;">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="door_locked_toggle">
+
+        <!-- Lock status aligned to top-left -->
+        <!--<div style="position: absolute; top: 0; left: 0; text-align: left; padding: 10px;">
+            <p><strong>Current Lock status</strong></p>
+            <strong><span id="door-lock-status">Not Detected</span></strong>
+        </div> -->
+
+        <!-- Flex container for the toggle -->
+        <div style="display: flex; justify-content: center; align-items: center; height: 50px;">
+            <!-- Toggle Block -->
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <!-- Toggle label row: Lock | Toggle | Unlock -->
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <!-- Left label: Lock -->
+                    <span><strong>Lock</strong></span>
+
+                    <!-- Toggle switch -->
+                    <label class="custom-switch">
+                        <input type="checkbox" id="door_locked_toggle" name="door_locked_toggle"
+                            {% if Door_unlocking_from_ui == '1' %} checked {% endif %}
+                            {% if not request.user.is_staff %} disabled {% endif %}>
+                        <span class="custom-sliderr"></span>
+                    </label>
+
+                    <!-- Right label: Unlock -->
+                    <span><strong>Unlock</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save button (staff only) -->
+        {% if request.user.is_staff %}
+        <div style="text-align: center; margin-top: 30px;">
+            <button type="submit" class="btn" style="padding: 10px 20px;">Apply</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+
+            
+
+</body>
+
+<script>
+    // Pass Django context variables into JS
+    const defaultValues = {
+        fan1: parseFloat("{{ temp_1 }}"),
+        fan2: parseFloat("{{ temp_2 }}"),
+        fan3: parseFloat("{{ temp_3 }}")
+    };
+
+    // Populate form inputs with values when modal opens
+    function openForm() {
+        document.getElementById('fan1_temp').value = defaultValues.fan1;
+        document.getElementById('fan2_temp').value = defaultValues.fan2;
+        document.getElementById('fan3_temp').value = defaultValues.fan3;
+        document.getElementById('editFormModal').style.display = 'block';
+    }
+
+    // Close form without saving
+    function closeForm() {
+        document.getElementById('editFormModal').style.display = 'none';
+    }
+
+    // Update visible values when page loads
+    window.onload = function () {
+        document.getElementById('fan1-val').textContent = defaultValues.fan1.toFixed(1);
+        document.getElementById('fan2-val').textContent = defaultValues.fan2.toFixed(1);
+        document.getElementById('fan3-val').textContent = defaultValues.fan3.toFixed(1);
+    };
+</script>
+
+<script>
+    var deviceid = '{{DeviceID}}'
+    var wrong_password_counter1 = 0
+    var wrong_password_counter2 = 0
+   // Fetch data from API
+   function getdata() {
+        fetch(`/dashboard_api/${deviceid}`)
+        .then(response => response.json())
+        .then(data => {
+            console.log(data);
+            fetchData(data);
+        })
+        .catch(error => console.error('Error fetching site settings:', error));
+    }
+  // Function to fetch data from the API
+  async function fetchData(data) {
+      // Update the DOM with fetched data
+      document.getElementById('device-id').innerText = data.DeviceID;
+      document.getElementById('rack-humidity').innerText = data.ath_humidity_sensor;
+      document.getElementById('packet-date-time').innerText = data.datetime;
+      document.getElementById('rack-temp').innerText = data.rack_temperature_sensor;
+      document.getElementById('ambient-temp').innerText = data.ambient_temperature_sensor;
+
+    document.getElementById('photo-last-updated-datetime').innerText = data.latest_device_photo_path_datetime;
+
+
+    //const doorLockStatus = data.door_lock_sensor === '0' ? 'Locked' : 'Unlocked';
+    //  document.getElementById('door-lock-status').innerText = doorLockStatus;
+    //  document.getElementById('door-lock-status').className = doorLockStatus === 'Locked' ? 'green' : 'red';
+
+
+    //const toggle = document.getElementById('door_locked_toggle');
+    //        if (toggle && data.Door_unlocking_from_ui !== undefined) {
+    //            // Use == to handle both number and string '1'
+    //            toggle.checked = data.Door_unlocking_from_ui == '1';
+    //        }
+
+    const overlay = document.getElementById("form-loading-overlay");
+
+    // Show loading if condition is true
+    if (data.Door_unlocking_from_ui_user_action === "1" && data.Door_unlocking_from_ui !== data.door_sensor) {
+        overlay.style.display = "flex";
+    } else {
+        // Hide loading when condition is false
+        overlay.style.display = "none";
+    }
+
+      //if (data.access_control_battery_soc < 45) {
+      //  showPopup("WARNING!! Access Control Battery SOC is less than 45%.");
+      //}  
+      
+      // Update fan statuses
+      const fanFeedback = data.fan_feedback; // Assuming this is a string of binary digits
+      const fanrelay = data.fan_relay_status;
+      const accessdetails = data.accessdetails_ins;
+      const userImages = data.user_images;
+  
+      let status = [];
+  
+      // Matching feedback with relay status and setting fan status
+      if (fanFeedback[0] === fanrelay[0]) {
+        status[0] = fanFeedback[0] === '1' ? 'ON' : 'OFF';
+      } else {
+        status[0] = 'Fault';
+      }
+      if (fanFeedback[1] === fanrelay[0]) {
+        status[1] = fanFeedback[1] === '1' ? 'ON' : 'OFF';
+      } else {
+        status[1] = 'Fault';
+      }
+      if (fanFeedback[2] === fanrelay[0]) {
+        status[2] = fanFeedback[2] === '1' ? 'ON' : 'OFF';
+      } else {
+        status[2] = 'Fault';
+      }
+      if (fanFeedback[3] === fanrelay[1]) {
+        status[3] = fanFeedback[3] === '1' ? 'ON' : 'OFF';
+      } else {
+        status[3] = 'Fault';
+      }
+      if (fanFeedback[4] === fanrelay[1]) {
+        status[4] = fanFeedback[4] === '1' ? 'ON' : 'OFF';
+      } else {
+        status[4] = 'Fault';
+      }
+      if (fanFeedback[5] === fanrelay[2]) {
+        status[5] = fanFeedback[5] === '1' ? 'ON' : 'OFF';
+      } else {
+        status[5] = 'Fault';
+      }
+  
+      // Apply color coding for each fan status
+      for (let i = 0; i < 6; i++) {
+        let relayIndex;
+    
+        // Decide which relay index to use based on the fan number
+        if (i < 3) {
+            relayIndex = 0; // Fan 1-3 -> fanrelay[0]
+        } else if (i < 5) {
+            relayIndex = 1; // Fan 4-5 -> fanrelay[1]
+        } else {
+            relayIndex = 2; // Fan 6 -> fanrelay[2]
+        }
+    
+        // Initialize the status of the fan based on matching relay and feedback
+        if (fanFeedback[i] === fanrelay[relayIndex]) {
+            // If feedback matches relay, set to ON or OFF
+            status[i] = fanFeedback[i] === '1' ? 'ON' : 'OFF';
+        } else {
+            // If there's a mismatch, mark as Fault
+            status[i] = 'Fault';
+        }
+    
+        // Get the <span> element by ID for this fan (fan1, fan2, ...)
+        let fanElement = document.getElementById(`fan${i + 1}`);
+    
+        // Make sure the element actually exists to avoid runtime errors
+        if (fanElement) {  // Check if the fanElement (the <span> showing fan status) exists
+            fanElement.innerText = status[i];  // Set the visible text (example: ON, OFF, Fault) inside the <span> with current fan status
+        
+            fanElement.classList.remove('ON', 'OFF', 'Fault');  // Remove any previously set status classes (to avoid conflicts)
+        
+            fanElement.classList.add(status[i]);  // Add the new status class (like ON or OFF or Fault) for styling the text color if needed
+        
+            const alarmItem = fanElement.closest('.alarm-item');  // Find the closest parent div with class "alarm-item" (this wraps <i>, <p>, and <span>)
+        
+            if (alarmItem) {  // If the parent container exists
+                const iconElement = alarmItem.querySelector('i');  // Find the <i> element (the fan icon) inside this alarm-item
+        
+                if (iconElement) {  // If the icon is found
+                    if (status[i] === 'ON') {  // If the fan status is ON
+                        iconElement.classList.add('fa-spin');  // Add spinning effect to the icon (makes it rotate)
+                        iconElement.style.color = 'green';  // Set the icon color to green when ON
+                    } else if (status[i] === 'OFF') {  // If the fan status is OFF
+                        iconElement.classList.remove('fa-spin');  // Remove spinning effect because fan is OFF
+                        iconElement.style.color = '#FFBF00';  // Set the icon color to #FFBF00 when OFF
+                    } else if (status[i] === 'Fault') {  // If the fan status is Fault
+                        iconElement.classList.remove('fa-spin');  // Remove spinning effect because fan has fault
+                        iconElement.style.color = 'red';  // Set the icon color to red when there is a fault
+                    }
+                }
+            }
+        }
+    }
+  
+      // Update door and lock status
+      const doorStatus = data.door_sensor === '1' ? 'Open' : 'Closed';
+      document.getElementById('door-status').innerText = doorStatus;
+      document.getElementById('door-status').className = doorStatus === 'Closed' ? 'green' : 'red';
+  
+      const doorblockStatus = data.wrong_password_system_locked === '1' ? 'Blocked' : 'Unblocked';
+      document.getElementById('door-block-status').innerText = doorblockStatus;
+      document.getElementById('door-block-status').className = doorblockStatus === 'Blocked' ? 'red' : 'green';
+  
+           // Handle Water Leakage Sensor
+          const waterLeakStatus = data.leakage_sensor === '1' ? 'Alarm' : 'Healthy';
+          const waterLeakElement = document.getElementById('water-leak-status');
+          waterLeakElement.innerText = waterLeakStatus;
+          waterLeakElement.className = waterLeakStatus === 'Healthy' ? 'green' : 'red';
+  
+          if (data.leakage_sensor === '1') {
+           
+              showPopup("Warning: Flood detected! Please take immediate action.");
+          }
+
+          //wrong_password_count
+          if (data.wrong_password_count === 1){
+            wrong_password_counter2 = 0;  
+        }
+        else if (data.wrong_password_count === 2){
+            wrong_password_counter1 = 0;  
+        }
+        else{
+            wrong_password_counter2 = 0;
+            wrong_password_counter1 = 0;  
+        }
+        
+          //wrong_password_count
+          if (data.wrong_password_count === 1 && wrong_password_counter1<3) {
+                // If the count is exactly 1, show a popup with a specific message
+                showPopup("Warning! Wrong Password Typed - One Time");
+            }
+            else if (data.wrong_password_count === 2 && wrong_password_counter2<3) {
+                // If the count is exactly 2, show a different popup message
+                showPopup("Warning! Wrong Password Clicked Twice");
+            } 
+  
+          // Handle Smoke Sensor
+          const smokeDetectStatus = data.smoke_sensor === '1' ? 'Alarm' : 'Healthy';
+          const smokeDetectElement = document.getElementById('smoke-detect-status');
+          smokeDetectElement.innerText = smokeDetectStatus;
+          smokeDetectElement.className = smokeDetectStatus === 'Healthy' ? 'green' : 'red';
+  
+          if (data.smoke_sensor === '1') {
+              showPopup("Warning: Smoke detected! Evacuate immediately and investigate the source.");
+          }
+
+
+          // Handle Temperature Fail bit
+          const Temperature_Fail_bitStatus = data.Temperature_Fail_bit === '1' ? 'Alarm' : 'Healthy';
+          const Temperature_Fail_bitElement = document.getElementById('Temperature-Fail');
+          Temperature_Fail_bitElement.innerText = Temperature_Fail_bitStatus;
+          Temperature_Fail_bitElement.className = Temperature_Fail_bitStatus === 'Healthy' ? 'green' : 'red';
+  
+          if (data.Temperature_Fail_bit === '1') {
+              showPopup("Warning: Temperature Fail");
+          }
+          
+
+          // Handle high_temp_bit
+          const high_temp_bitStatus = data.high_temp_bit === '1' ? 'Alarm' : 'Healthy';
+          const high_temp_bitElement = document.getElementById('High-Temperature');
+          high_temp_bitElement.innerText = high_temp_bitStatus;
+          high_temp_bitElement.className = high_temp_bitStatus === 'Healthy' ? 'green' : 'red';
+  
+          if (data.high_temp_bit === '1') {
+              showPopup("Warning: High Temperature");
+          }
+
+
+          // Handle Water Leakage voltage
+        const Water_Leak_voltageElement = document.getElementById('water-leak-voltage'); // Get the DOM element by ID
+        // Check if the data is empty
+        if (data.Water_Leak_voltage_status === '') {
+            // If empty string, set status to "Not Detected" in black
+            Water_Leak_voltageElement.innerText = 'Not Detected';
+            Water_Leak_voltageElement.className = 'black'; // Assumes a CSS class 'black' is defined
+        } else {
+            // Otherwise, determine status based on the value
+            const Water_Leak_voltageStatus = data.Water_Leak_voltage_status === '1' ? 'Alarm' : 'Healthy';
+            // Display the status text
+            Water_Leak_voltageElement.innerText = Water_Leak_voltageStatus;
+            // Set text color class based on status
+            Water_Leak_voltageElement.className = Water_Leak_voltageStatus === 'Healthy' ? 'green' : 'red';
+            // If there's an alarm, show a popup warning
+            if (data.Water_Leak_voltage_status === '1') {
+                showPopup("Warning: Water leakage detected!!!");
+            }
+        }
+  
+         const tableBody = document.getElementById('login-history-body');
+       const noAccessMessage = document.getElementById('no-access-message');  // Get the "No user access" message element
+          // Check the wrong_password_system_locked value
+          const web = data.door_unlock_reset_status_web;
+        //  console.log(web);
+  
+  // Get references to elements
+  const toggleSwitch = document.getElementById("DIn4toggleSwitch");
+  const doorBox = document.getElementById("door-box");
+  
+  // Handle Wrong Password System Lock
+  if (data.wrong_password_system_locked === "1") {
+     
+      toggleSwitch.disabled = false;
+  
+      // Show a popup
+      showPopup("System locked due to incorrect password attempts. Access denied!");
+  } else if (data.wrong_password_system_locked === "0") {
+      // Enable the toggle switch
+    // Disable the toggle switch
+     toggleSwitch.checked = false;
+      toggleSwitch.disabled = true;
+      // Handle Loading Animation
+      if (web === "1") {
+          startLoading(doorBox);
+      } else {
+          stopLoading(doorBox);
+      }
+  }
+  
+  // Start loading when door_unlock_reset_status_web is "1"
+  if (data.door_unlock_reset_status_web === "1") {
+      startLoading(doorBox);
+  }
+  
+  // Stop loading when wrong_password_system_locked is "0"
+  if (data.wrong_password_system_locked === "0") {
+      stopLoading(doorBox);
+  }
+  
+  
+  // Function to start loading
+  function startLoading(element) {
+    // Create a spinner overlay if not already present
+    if (!element.querySelector(".loading-overlay")) {
+        const loadingOverlay = document.createElement("div");
+        loadingOverlay.className = "loading-overlay";
+  
+        // Create spinner
+        const spinner = document.createElement("div");
+        spinner.className = "spinner";
+        loadingOverlay.appendChild(spinner);
+  
+        // Create and add the message
+        const message = document.createElement("div");
+        message.className = "loading-message"; // You can style this class in CSS
+        message.textContent = "Unlocking, please wait...";
+        loadingOverlay.appendChild(message);
+  
+        // Add overlay to the target element
+        element.style.position = "relative"; // Ensure relative positioning
+        element.appendChild(loadingOverlay);
+    }
+  }
+  
+  // Function to stop loading
+  function stopLoading(element) {
+      const loadingOverlay = element.querySelector(".loading-overlay");
+      if (loadingOverlay) {
+          loadingOverlay.remove();
+      }
+  }
+  
+  // CSS for loading animation
+  const style = document.createElement("style");
+  style.innerText = `
+      .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+  }
+  
+  .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-top: 4px solid #3498db; /* Spinner color */
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite; /* Spinner animation */
+  }
+  
+  .loading-message {
+      margin-top: 10px; /* Space between spinner and message */
+      font-size: 16px; /* Font size for the message */
+      font-weight: bolder;
+  }
+  
+  @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+  }
+  `;
+  document.head.appendChild(style);
+  
+  
+  const deviceId = data.DeviceID;
+const mediaUrl = `/media/uploads/${deviceId}/`;
+const photoCell = document.getElementById('master-key-photo');
+
+if (data.latest_device_photo_path) {
+    const fullImagePath = `${mediaUrl}${data.latest_device_photo_path}`;
+    photoCell.innerHTML = `
+        <a href="${fullImagePath}" target="_blank">
+            <img src="${fullImagePath}" alt="Master Key Image" width="150" height="100">
+        </a>
+    `;
+} else {
+    photoCell.innerText = 'No Image Available';
+}
+  
+}
+  
+  
+  getdata();
+  setInterval(getdata, 6000);
+  // Function to show a popup
+  function showPopup(message) {
+      // Check if a popup already exists
+      
+      if (document.querySelector(".popup-modal")) return;
+  
+      const modal = document.createElement("div");
+      modal.className = "popup-modal";
+  
+      const content = document.createElement("div");
+      content.className = "popup-content";
+      
+      if (message === "Warning! Wrong Password Typed - One Time")
+      {
+        content.innerHTML = `<p>${message}</p><button onclick="closePopup(this,1)">OK</button>`;
+      }else if (message === "Warning! Wrong Password Clicked Twice")
+      {
+        content.innerHTML = `<p>${message}</p><button onclick="closePopup(this,2)">OK</button>`;
+      }
+      else{
+      content.innerHTML = `<p>${message}</p><button onclick="closePopup(this,0)">OK</button>`;
+      }
+  
+  
+      modal.appendChild(content);
+      document.body.appendChild(modal);
+  }
+  
+  // Function to close the popup
+  function closePopup(button,btntype) {
+    if (btntype===1){
+        wrong_password_counter1 = wrong_password_counter1 + 1;
+        console.log("wrong_password_counter1",wrong_password_counter1)
+    }
+    else if (btntype===2){
+        wrong_password_counter2 = wrong_password_counter2 + 1;
+        console.log("wrong_password_counter2",wrong_password_counter2)
+    }
+      const modal = button.closest(".popup-modal");
+      if (modal) modal.remove();
+  }
+
+
+</script>
+
+
+{% endblock %}

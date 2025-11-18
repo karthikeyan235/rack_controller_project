@@ -1,0 +1,145 @@
+{% extends "base1.html" %}
+
+{% block content %}
+
+
+<style>
+   
+    .cont {
+        display: flex;
+        width: 100%;
+        /* margin: 20px auto; */
+        gap: 10px;
+    }
+    
+    .date-picker-form {
+        flex: 0 0 30%; /* Always takes 30% width */
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .date-picker-form .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .date-picker-form label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #555;
+    }
+    
+    .date-picker-form input,
+    .date-picker-form select {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+    
+    .date-picker-form .submit-button {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    
+    .date-picker-form .submit-button:hover {
+        background: #0056b3;
+    }
+    .gall{
+        height: 500px;
+        overflow: auto;
+    }
+    .image-gallery {
+        flex: 7;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 20px;
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        
+    }
+    
+    .image-card {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .image-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .image-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    
+    .image-info {
+        padding: 10px;
+        text-align: center;
+    }
+    
+    .image-info p {
+        margin: 0;
+        color: #555;
+        font-size: 14px;
+    }
+    
+    
+    
+    </style>
+    <div class="cont">
+        <form class="date-picker-form" method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="start_date">From Date:</label>
+                <input type="date" id="from_date" name="from_date" value="{{ from_date }}" max ="{{ to_date }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="to_date">To Date:</label>
+                <input type="date" id="to_date" name="to_date" value="{{ to_date }}" max ="{{ to_date }}" required>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Submit" class="submit-button">
+            </div>
+        </form>
+        {% if images %}
+
+    <div class="gall">
+        <div class="image-gallery">
+            {% for image in images %}
+            <div class="image-card">
+                <a href="/media/uploads/{{ DeviceID }}/{{ image.file_name }}" target="_blank">
+                    <img src="/media/uploads/{{ DeviceID }}/{{ image.file_name }}" alt="Image" class="image-thumbnail">
+                </a>
+                <div class="image-info">
+                    <p><strong>Date & Time:</strong> {{ image.datetime }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    </div>
+    
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .button-container {
+        text-align: center; /* center the buttons */
+        margin-top: 100px;
+    }
+
+    .btn-custom {
+        background-color: #4CAF50; /* green */
+        border: none;
+        color: white;
+        padding: 15px 32px;
+        margin: 10px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+        border-radius: 10px;
+        transition: background-color 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-custom:hover {
+        background-color: #45a049;
+    }
+
+    h2 {
+        text-align: center;
+        margin-top: 50px;
+        color: #333;
+        font-family: Arial, sans-serif;
+    }
+</style>
+
+<h2>Download Firmware File</h2>
+
+<div class="button-container">
+    <!-- Replace 'url1' and 'url2' with your actual Django URL names -->
+    <a href="/fw/controller_download/?filename=exicom_boot.bin" class="btn-custom">Controller bin file</a>
+    <a href="/fw/processor_download/?filename=output" class="btn-custom">Processor output file</a>
+</div>
+{% endblock %}

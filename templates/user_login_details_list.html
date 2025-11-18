@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<style>
+    .table-container {
+          background-color: white;
+          border-radius: 10px;
+          box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+          overflow-x: auto;
+          height: 420px;
+      }
+
+      .table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 14px;
+      }
+
+      .table th, .table td {
+          padding: 7px;
+          text-align: center;
+           font-size: 12px;
+
+          /* text-align: left; */
+          /* border-bottom: 1px solid #ddd; */
+      }
+
+      .top-right-button {
+        background-color: #4CAF50; /* A green background for the button */
+        color: white; /* White text color */
+        border: none; /* Removes default border */
+        border-radius: 8px; /* Rounded corners for the button */
+        padding: 10px 20px; /* Adds padding for a better appearance */
+        font-size: 14px; /* Font size of the text */
+        text-decoration: none; /* Removes underline from the link */
+        display: inline-block; /* Makes the button inline-block */
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow for depth */
+        transition: all 0.3s ease; /* Smooth hover transition effect */
+    }
+    
+    .top-right-button:hover {
+        background-color: #45a049; /* Slightly darker green on hover */
+        box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15); /* Enhances shadow on hover */
+        transform: translateY(-2px); /* Slight lift effect on hover */
+    }
+    
+    .top-right-button:active {
+        background-color: #388e3c; /* Darker green for active state */
+        transform: translateY(0); /* Resets the lift effect */
+        box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2); /* Adjusts shadow for active state */
+    }
+
+      .table th {
+          background-color: rgb(66, 233, 245);
+          position: sticky;
+          text-align: center;
+          top: 0;
+      }
+
+      
+      .action-buttons {
+          display: flex;
+          justify-content: center;
+      }
+    .actions {
+         /* border: 1px solid black; */
+          border-radius: 5px;
+          padding: 4px 6px;
+       
+          font-size: 12px;
+          text-decoration: none;
+     }
+      .action-buttons a, .action-buttons button {
+          background-color: #475ec7;
+          color: white;
+          border: none;
+          border-radius: 5px;
+          padding: 8px 16px;
+          margin: 0 5px;
+          cursor: pointer;
+          font-size: 14px;
+          text-decoration: none;
+      }
+
+      .action-buttons a.btn-delete {
+          background-color: #f44336;
+      }
+      .container1 {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+      }
+
+      .search {
+          /* flex-grow: 1;  */
+          margin-left: 20px; /* Space between header and search input */
+      }
+
+      #myInput {
+          width: 100%; /* Makes the input take full width */
+          padding: 8px; /* Adds padding for better appearance */
+          border-radius: 4px; /* Rounded corners */
+      }
+
+      .top-right-button {
+          margin-left: auto;
+      }
+
+    /* No Results Message */
+    .no-results {
+  font-size: 24px;
+  font-weight: bolder;
+  color: #dc3545;
+  text-align: center;
+  margin-top: 40px;
+}
+
+</style>
+{% if messages %}
+<ul>
+    {% for message in messages %}
+        <li>{{ message }}</li>
+    {% endfor %}
+</ul>
+{% endif %}</p>
+<div class="container1">
+  <h2>User Login Details</h2>
+  <div class="search">
+    <input type="text" id="myInput" onkeyup="myFunction(0,1)" class="form-control search-input" placeholder="Search by user ID/user name...." />
+  </div>
+</div>
+<div class="table-container">
+  <table class="table" id="myTable">
+      <thead>
+          <tr>
+            <th>Username</th>
+            <th>Password</th>
+            <th class="action-column">Action</th>
+          </tr>
+      </thead>
+      <tbody>
+          {% for detail in login_details %}
+          <tr>
+              <td>{{ detail.username }}</td>
+              <td>{{ detail.password }}</td>
+              <td class="action-buttons">
+                <a href="{% url 'edit_user_login_detail' detail.username %}" class="btn btn-edit">Edit</a>
+                <a href="{% url 'delete_user_login_detail' detail.username %}"  class="btn btn-delete" onclick="return confirm('Are you sure you want to delete this item?');">Delete</a>
+              </td>
+          </tr>
+      {% endfor %}
+      </tbody>
+  </table>
+  <p id="noResults" class="no-results" style="display: none;">No matches found.</p>
+</div>
+<script>
+
+function myFunction(a, b) {
+  var input, filter, table, tr, td, td1, i, txtValue, txtValue1;
+  input = document.getElementById("myInput");
+  filter = input.value.toUpperCase();
+  table = document.getElementById("myTable");
+  tr = table.getElementsByTagName("tr");
+  var noResults = document.getElementById("noResults");
+  var matchesFound = false;
+
+  for (i = 0; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td")[a];
+    td1 = tr[i].getElementsByTagName("td")[b];
+    if (td) {
+      txtValue = td.textContent || td.innerText;
+      txtValue1 = td1.textContent || td1.innerText;
+      if (txtValue.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+        matchesFound = true;
+      }
+      else if (txtValue1.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+        matchesFound = true;
+      }
+      else {
+        tr[i].style.display = "none";
+      }
+    }
+  }
+
+  if (matchesFound) {
+    noResults.style.display = "none";
+  } else {
+    noResults.style.display = "block";
+  }
+}
+
+</script>
+{% endblock %}

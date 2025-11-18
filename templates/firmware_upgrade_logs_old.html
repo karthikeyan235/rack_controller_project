@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="text-align: center; margin-top: 20px;">Firmware Upgrade Logs</h2>
+
+<!-- File Type Selection -->
+<div style="text-align: center; margin-bottom: 20px;">
+    <label><input type="radio" name="file_type" value="Controller" checked> Controller</label>
+    &nbsp;&nbsp;
+    <label><input type="radio" name="file_type" value="Processor"> Processor</label>
+    &nbsp;&nbsp;
+    <label><input type="radio" name="file_type" value="HUPS"> HUPS</label>
+</div>
+
+<!-- ✅ Scrollable Table Container -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Device ID</th>
+                <th>File Type</th>
+                <th>File Name</th>
+                <th>File Upload Time</th>
+                <th>Upgrade Completion Time</th>
+            </tr>
+        </thead>
+        <tbody id="logs-table-body">
+            <!-- Dynamic data rows will be added here -->
+        </tbody>
+    </table>
+</div>
+
+<!-- ✅ Styles for scrollable table only -->
+<style>
+    .table-container {
+        max-height: 400px;       /* Allow scrolling if height exceeds 400px */
+        overflow-y: auto;        /* Enable vertical scroll only */
+        margin: auto;
+        width: 90%;
+        border: 1px solid #ddd;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    th, td {
+        padding: 8px;
+        border: 1px solid #ccc;
+        text-align: center;
+        word-wrap: break-word;
+    }
+
+    thead {
+        background-color: #f2f2f2;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+</style>
+
+<!-- ✅ JavaScript for periodic log fetching -->
+<script>
+    let selectedFileType = "Controller"; // Default
+
+    function fetchLogs() {
+        fetch(`/fw/firmware_upgrade_logs_api/?file_type=${selectedFileType}`)
+            .then(response => response.json())
+            .then(data => {
+                const logs = data.logs;
+                const tableBody = document.getElementById("logs-table-body");
+                tableBody.innerHTML = ""; // Clear old data
+
+                if (logs.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="5">No records found.</td></tr>`;
+                    return;
+                }
+
+                logs.forEach(log => {
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+                        <td>${log.DeviceID}</td>
+                        <td>${log.file_type}</td>
+                        <td>${log.file_name}</td>
+                        <td>${log.upload_time}</td>
+                        <td>${log.completion_time || '<em>Pending</em>'}</td>
+                    `;
+
+                    tableBody.appendChild(row);
+                });
+            })
+            .catch(error => console.error("Error fetching logs:", error));
+    }
+
+    // Poll every 5 seconds
+    setInterval(fetchLogs, 5000);
+    fetchLogs(); // Initial fetch
+
+    // Listen to radio button changes
+    document.querySelectorAll('input[name="file_type"]').forEach(radio => {
+        radio.addEventListener("change", function () {
+            selectedFileType = this.value;
+            fetchLogs(); // Fetch logs for new type
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "base1.html" %}
+
+
+{% block content %}
+<div class="cont">
+
+    <!-- Left side: Form for date selection -->
+    <div class="left">
+        <h4 class="report-title">Water Leakage Events for Location: {{ DeviceID }}</h4>
+
+        <!-- Date Selection Form -->
+        <form class="date-picker-form" method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="from_date">From Date:</label>
+                <input type="date" id="from_date" name="from_date">
+            </div>
+
+            <div class="form-group">
+                <label for="to_date">To Date:</label>
+                <input type="date" id="to_date" name="to_date">
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Submit" class="submit-button">
+            </div>
+        </form>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Right side: Table and Pagination -->
+    {% if results %}
+    <div class="right">
+        <p>Showing events from <strong>{{ from_date }}</strong> to <strong>{{ to_date }}</strong></p>
+
+        <div class="tab">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date Time</th>
+                        <th>Water Leakage Sensor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                        <tr>
+                            <!-- Display datetime in standard format -->
+                            <td>'{{ row.0|date:"Y-m-d H:i:s" }}'</td>
+                        
+                            <!-- Check the value of row.1 and apply color accordingly -->
+                            <td>
+                                {% if row.1 == '0' %}
+                                    <span style="color: green; font-weight: bold;">Healthy</span>
+                                {% elif row.1 == '1' %}
+                                    <span style="color: red; font-weight: bold;">Alarm</span>
+                                {% else %}
+                                    <span style="color: gray;">Unknown</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <a href="{% url 'download_water_leak_excel' DeviceID %}?from_date={{ from_date }}&to_date={{ to_date }}"
+           style="text-decoration: none; background-color: #4CAF50; color: white; border: none; padding: 10px 20px; font-size: 16px; margin-top: 10px; cursor: pointer; border-radius: 8px; display: inline-block;">
+            Download Logs (Excel)
+        </a>
+
+        <!-- Pagination -->
+        <div style="margin-top: 20px; text-align: center;">
+            {% if results.has_other_pages %}
+            <div class="pagination">
+                {% if results.has_previous %}
+                    <a href="?page=1&from_date={{ from_date }}&to_date={{ to_date }}">&laquo; First</a>
+                    <a href="?page={{ results.previous_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}">Previous</a>
+                {% endif %}
+
+                <span class="current">
+                    Page {{ results.number }} of {{ results.paginator.num_pages }}
+                </span>
+
+                {% if results.has_next %}
+                    <a href="?page={{ results.next_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}">Next</a>
+                    <a href="?page={{ results.paginator.num_pages }}&from_date={{ from_date }}&to_date={{ to_date }}">Last &raquo;</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <p class="no-events-message">No events occurred during this time period.</p>
+    {% endif %}
+
+</div>
+
+<!-- CSS -->
+<style>
+.cont {
+    display: flex;
+}
+
+.left {
+    width: 30%;
+    padding: 10px;
+}
+
+.right {
+    width: 70%;
+    padding: 10px;
+}
+
+.report-title {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+.date-picker-form {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    font-size: 1rem;
+    color: #34495e;
+    margin-bottom: 5px;
+}
+
+.form-group input[type="date"] {
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+.form-group input[type="submit"] {
+    padding: 12px 20px;
+    background-color: rgb(66, 233, 245);
+    color: black;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.form-group input[type="submit"]:hover {
+    background-color: #2f98ad;
+}
+
+.tab {
+    height: 350px;
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background-color: rgb(66, 233, 245);
+    color: black;
+}
+
+.excel-button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin-top: 10px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.3s;
+}
+
+.excel-button:hover {
+    background-color: #45a049;
+}
+
+.error {
+    color: red;
+    font-weight: bold;
+}
+
+.no-events-message {
+    font-size: 16px;
+    color: #ff6347;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    margin: 20px auto;
+    width: 50%;
+    font-weight: bold;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.pagination a {
+    margin: 0 5px;
+    padding: 6px 12px;
+    background-color: rgb(66, 233, 245);
+    color: black;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.pagination a:hover {
+    background-color: #2f98ad;
+}
+
+.pagination .current {
+    font-weight: bold;
+    margin: 0 10px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+  .dashboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+    padding: 10px;
+  }
+
+  .box {
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    width: 23%; /* Adjust to fit 4 boxes in a row */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+  }
+
+  .box h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+  }
+
+  .box p {
+    font-size: 1rem;
+    margin: 5px 0;
+  }
+
+  .fan-status {
+    font-weight: bold;
+  }
+
+  /* Door Status Styles */
+  #door-status {
+    font-weight: bold; /* Bold text for emphasis */
+  }
+
+  /* Door Lock Status Styles */
+  #door-lock-status {
+    font-weight: bold; /* Bold text for emphasis */
+  }
+
+  /* Water Leak Detection Styles */
+  #water-leak-status {
+    font-weight: bold; /* Bold text for emphasis */
+  }
+
+  /* Smoke Detection Status Styles */
+  #smoke-detect-status {
+    font-weight: bold; /* Bold text for emphasis */
+  }
+
+  /* Green for safe status */
+  .green {
+    color: green; /* Green text color for safe status */
+  }
+
+  /* Red for alert status */
+  .red {
+    color: red; /* Red text color for alert status */
+  }
+
+  .login-history {
+    background-color: #f4f6f9;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .table-responsive {
+    width: 100%;
+    height: 170px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  table th,
+  table td {
+    padding: 12px 15px;
+    text-align: left;
+  }
+
+  table thead {
+    background-color: #343a40;
+    color: white;
+    text-transform: uppercase;
+    position: sticky;
+    top: 0;
+    font-size: small;
+  }
+
+  table tbody tr:nth-child(odd) {
+    background-color: #f2f2f2;
+  }
+
+  table tbody tr:nth-child(even) {
+    background-color: #fff;
+  }
+
+  table tbody tr:hover {
+    background-color: #dcdcdc;
+  }
+
+  table td {
+    border-bottom: 1px solid #ddd;
+  }
+
+  table td:nth-child(3):contains('Failed') {
+    color: red;
+  }
+
+  #rack-humidity,
+  #rack-temp,
+  #ambient-temp {
+    font-weight: bold;
+  }
+
+  .on {
+    color: green;
+  }
+
+  .off {
+    color: red;
+  }
+
+  .Fault {
+    color: orange;
+  }
+</style>
+
+<div class="dashboard">
+  <div class="box" id="rack-box">
+    <h3>Location ID: <span id="device-id">{{ DeviceID }}</span></h3>
+    <h3>Rack Status</h3>
+    <p>Rack Humidity: <span id="rack-humidity">0</span>%</p>
+    <p>Rack Temperature: <span id="rack-temp">0</span>°C</p>
+    <h3>Ambient Temp</h3>
+    <p>Ambient Temperature: <span id="ambient-temp">0</span>°C</p>
+  </div>
+  
+  <div class="box" id="ambient-box">
+    <h3>Fan Status</h3>
+    <p>Fan 1: <span class="fan-status" id="fan1"></span></p>
+    <p>Fan 2: <span class="fan-status" id="fan2"></span></p>
+    <p>Fan 3: <span class="fan-status" id="fan3"></span></p>
+    <p>Fan 4: <span class="fan-status" id="fan4"></span></p>
+    <p>Fan 5: <span class="fan-status" id="fan5"></span></p>
+    <p>Fan 6: <span class="fan-status" id="fan6"></span></p>
+  </div>
+  
+  <div class="box" id="door-box">
+    <h3>Door Status</h3>
+    <p>Door: <span id="door-status">Closed</span></p>
+    <p>Door Lock: <span id="door-lock-status">Locked</span></p>
+  </div>
+  
+  <div class="box" id="security-box">
+    <h3>Water & Smoke Detection</h3>
+    <p>Water Leak: <span id="water-leak-status">Not Detected</span></p>
+    <p>Smoke Detection: <span id="smoke-detect-status">Not Detected</span></p>
+  </div>
+</div>
+
+<!-- Login History Div -->
+<div class="login-history">
+  <h3>Login History - Rack Access</h3>
+  <div class="table-responsive">
+    <table border="1">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Login Time</th>
+          <th>Logout Time</th>
+          <th>Login Photo</th>
+          <th>Latest Photo</th>
+        </tr>
+      </thead>
+      <tbody id="login-history-body">
+        
+        <tr>
+          <td>1111</td> <!-- Assuming 'photo' has a 'user' attribute -->
+          <td>2222</td> <!-- Assuming 'photo' has 'login_time' -->
+          <td>3333</td> <!-- Assuming 'photo' has 'logout_time' -->
+          <td><img src="{{ MEDIA_URL }}{{ first_image }}" alt="Login Photo" style="width: 100px; height: auto;"></td>
+          <td><img src="{{ MEDIA_URL }}{{ last_image }}" alt="Latest Photo" style="width: 100px; height: auto;"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

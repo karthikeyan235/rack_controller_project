@@ -1,0 +1,205 @@
+{% extends "base1.html" %}
+{% load static %}
+{% block content %}
+<style>
+/* Existing styling... */
+.containere {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.download-form {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    width: 400px;
+}
+
+.download-form h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.download-form .form-group {
+    margin-bottom: 15px;
+}
+
+.download-form label {
+    font-weight: bold;
+    color: #555;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.download-form input[type="date"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.download-form .submit-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.3s ease;
+}
+
+.download-form .submit-button:hover {
+    background-color: #0056b3;
+}
+
+/* Loading overlay styling */
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+/* Spinner animation */
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #007bff;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+    font-size: 16px;
+    color: #333;
+}
+</style>
+
+
+<!-- Main Form -->
+<div class="containere">
+    <!-- Make this wrapper relative so overlay positions absolutely inside it -->
+    <div class="form-wrapper" style="position: relative; width: 400px;">
+        <form class="download-form" method="POST" action="{% url 'download_images_view' DeviceID %}" onsubmit="showLoading()">
+            {% csrf_token %}
+            <h2>Download Images for {{DeviceID}}</h2>
+
+            <div class="form-group">
+                <label for="from_date">From Date:</label>
+                <input type="date" id="from_date" name="from_date" required>
+            </div>
+
+            <div class="form-group">
+                <label for="to_date">To Date:</label>
+                <input type="date" id="to_date" name="to_date" required>
+            </div>
+
+            <button type="submit" class="submit-button">Download ZIP</button>
+        </form>
+
+        <!-- Loading spinner overlay INSIDE the form-wrapper -->
+        <div id="loading-overlay" style="
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10;
+            border-radius: 10px;
+        ">
+            <!-- Spinner -->
+            <div class="spinner" style="
+                border: 6px solid #f3f3f3;
+                border-top: 6px solid #007bff;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                animation: spin 1s linear infinite;
+                margin-bottom: 10px;
+            "></div>
+
+            <!-- Loading Message -->
+            <div style="font-weight: bold; color: #007bff;">
+                Downloading photos, please wait...
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- JS to show loading spinner -->
+<script>
+function showLoading() {
+    const overlay = document.getElementById('loading-overlay');
+    overlay.style.display = 'flex';
+
+    // Optionally hide after 10 seconds as a fallback
+    setTimeout(() => {
+        overlay.style.display = 'none';
+    }, 15000);
+}
+</script>
+
+<script>
+// This function sets the allowed date range to only the last 15 days
+window.addEventListener('DOMContentLoaded', () => {
+    const fromInput = document.getElementById('from_date');
+    const toInput = document.getElementById('to_date');
+
+    // Get today's date
+    const today = new Date();
+
+    // Get date 15 days ago
+    const pastDate = new Date();
+    pastDate.setDate(today.getDate() - 15);
+
+    // Format to YYYY-MM-DD
+    const formatDate = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
+    const maxDate = formatDate(today);
+    const minDate = formatDate(pastDate);
+
+    // Set min and max attributes
+    fromInput.min = minDate;
+    fromInput.max = maxDate;
+
+    toInput.min = minDate;
+    toInput.max = maxDate;
+
+    // Optionally pre-fill today's date
+    fromInput.value = minDate;
+    toInput.value = maxDate;
+});
+</script>
+{% endblock %}

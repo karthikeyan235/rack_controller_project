@@ -1,0 +1,830 @@
+{% extends "new_temp/base.html" %}
+
+
+{% block content %}
+<style>
+    .form-group {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.label-toggle-container {
+    display: flex;
+    justify-content: space-between; /* Aligns items to the left and right */
+    align-items: center; /* Centers them vertically */
+}
+
+label {
+    font-weight: bold;
+}
+
+input[type="text"] {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin-top: 10px; /* Added margin for spacing */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.toggle-labels {
+    display: flex; /* Use flexbox for alignment */
+  
+}
+
+.toggle-on,
+.toggle-off {
+    font-weight: bold; /* Make labels bold */
+    margin: 0 10px; /* Add some spacing around the labels */
+}
+
+input[type="text"] {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin-top: 10px; /* Added margin for spacing */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.select-group p {
+   display: flex; 
+   font-size: smaller;
+   justify-content: space-between; 
+   align-items: center; 
+   margin-bottom: 15px; 
+}
+
+select {
+   width: calc(50% - 10px);
+   padding: 5px; 
+   border-radius: 4px; 
+   border: 1px solid #ccc; 
+}
+
+
+    .switch {
+    position: relative;
+    display: inline-block;
+    width: 40px; /* Reduced width */
+    height: 24px; /* Reduced height */
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: red;
+    transition: .4s;
+    border-radius: 24px; /* Adjusted for smaller size */
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px; /* Reduced height of the knob */
+    width: 18px; /* Reduced width of the knob */
+    left: 3px; /* Adjusted position */
+    bottom: 3px; /* Adjusted position */
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%; /* Circular knob */
+}
+
+input[type="checkbox"]:checked + .slider {
+    background-color: green; /* Change to green when checked (ON) */
+}
+
+input[type="checkbox"]:checked + .slider:before {
+    transform: translateX(16px); /* Move knob to the right when checked (ON) */
+}
+ .cont {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+h3 {
+    text-align: center;
+    color: #333;
+   
+}
+
+form {
+    width: 100%;
+    height: 440px;
+    overflow: auto;
+}
+
+.form-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    flex: 1;
+    margin-right: 20px;
+}
+
+.form-group:last-child {
+    margin-right: 0;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: bolder;
+    color: #333;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+button.btn {
+    background-color: #f5aa42;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 100%;
+    max-width: 200px;
+    margin: 0 auto;
+}
+
+button.btn:hover {
+    background-color: #f5aa42;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+    }
+
+    .form-group {
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+
+    button.btn {
+        width: 100%;
+    }
+}
+
+
+</style>
+
+<div class="cont">
+        <h3>Port Mapping for Location ID: {{ DeviceID }}</h3>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn1">DIn1</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSwitch" name="DIn1toggleSwitch" {% if port_mapping.DIn1_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <input type="text" id="DIn1" name="DIn1" value="{{ port_mapping.DIn1_mapped }}">
+                    
+                    <div class="select-group">
+                        <p>Category:
+                            <select name="categoryDIn1" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DIn1_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DIn1_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DIn1_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DIn1_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDIn1" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DIn1_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DIn1_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+    <div class="label-toggle-container">
+        <label for="DIn2">DIn2</label>
+        <div class="toggle-labels">
+            <span class="toggle-off">OFF</span>
+            <label class="switch">
+                <input type="checkbox" id="toggleSwitch" name="DIn2toggleSwitch" {% if port_mapping.DIn2_status %} checked {% endif %}>
+                <span class="slider"></span>
+            </label>
+            <span class="toggle-on">ON</span>
+        </div>
+    </div>
+    <!-- Input field for DIn2, bind value from port_mapping -->
+    <input type="text" id="DIn2" name="DIn2" value="{{ port_mapping.DIn2_mapped }}">
+
+    <div class="select-group">
+        <p>Category:
+            <!-- Set selected value from port_mapping for categoryDIn2 -->
+            <select name="categoryDIn2" id="category">
+                <option value="">----Select----</option>
+                <option value="critical" {% if port_mapping.DIn2_category == "critical" %} selected {% endif %}>Critical</option>
+                <option value="major" {% if port_mapping.DIn2_category == "major" %} selected {% endif %}>Major</option>
+                <option value="minor" {% if port_mapping.DIn2_category == "minor" %} selected {% endif %}>Minor</option>
+                <option value="noncritical" {% if port_mapping.DIn2_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+            </select>
+        </p>
+
+        <p>Type of Alarm:
+            <!-- Set selected value from port_mapping for alarmTypeDIn2 -->
+            <select name="alarmTypeDIn2" id="alarmType">
+                <option value="">----Select----</option>
+                <option value="activehigh" {% if port_mapping.DIn2_alarm_type == True %} selected {% endif %}>Active High</option>
+                <option value="activelow" {% if port_mapping.DIn2_alarm_type == False %} selected {% endif %}>Active Low</option>
+            </select>
+        </p>
+    </div>
+</div>
+<div class="form-group">
+    <div class="label-toggle-container">
+        <label for="DIn3">DIn3</label>
+        <div class="toggle-labels">
+            <span class="toggle-off">OFF</span>
+            <label class="switch">
+                <input type="checkbox" id="toggleSwitch" name="DIn3toggleSwitch" {% if port_mapping.DIn3_status %} checked {% endif %}>
+                <span class="slider"></span>
+            </label>
+            <span class="toggle-on">ON</span>
+        </div>
+    </div>
+    
+    <!-- Input field for DIn3 value -->
+    <input type="text" id="DIn3" name="DIn3" value="{{ port_mapping.DIn3_mapped }}">
+    
+    <div class="select-group">
+        <!-- Category selection for DIn3 -->
+        <p>Category:
+            <select name="categoryDIn3" id="category">
+                <option value="">----Select----</option>
+                <option value="critical" {% if port_mapping.DIn3_category == "critical" %} selected {% endif %}>Critical</option>
+                <option value="major" {% if port_mapping.DIn3_category == "major" %} selected {% endif %}>Major</option>
+                <option value="minor" {% if port_mapping.DIn3_category == "minor" %} selected {% endif %}>Minor</option>
+                <option value="noncritical" {% if port_mapping.DIn3_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+            </select>
+        </p>
+        
+        <!-- Alarm type selection for DIn3 -->
+        <p>Type of Alarm:
+            <select name="alarmTypeDIn3" id="alarmType">
+                <option value="">----Select----</option>
+                <option value="activehigh" {% if port_mapping.DIn3_alarm_type == True %} selected {% endif %}>Active High</option>
+                <option value="activelow" {% if port_mapping.DIn3_alarm_type == False %} selected {% endif %}>Active Low</option>
+            </select>
+        </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <div class="label-toggle-container">
+        <label for="DIn4">DIn4</label>
+        <div class="toggle-labels">
+            <span class="toggle-off">OFF</span>
+            <label class="switch">
+                <!-- Checkbox for DIn4, bind checked status based on port_mapping.DIn4_status -->
+                <input type="checkbox" id="toggleSwitch" name="DIn4toggleSwitch" {% if port_mapping.DIn4_status %} checked {% endif %}>
+                <span class="slider"></span>
+            </label>
+            <span class="toggle-on">ON</span>
+        </div>
+    </div>
+    <!-- Text input for DIn4, bind the value from port_mapping.DIn4 -->
+    <input type="text" id="DIn4" name="DIn4" value="{{ port_mapping.DIn4_mapped }}">
+
+    <div class="select-group">
+        <!-- Category dropdown for DIn4, bind the selected option based on port_mapping.DIn4_category -->
+        <p>Category:
+            <select name="categoryDIn4" id="category">
+                <option value="">----Select----</option>
+                <option value="critical" {% if port_mapping.DIn4_category == "critical" %} selected {% endif %}>Critical</option>
+                <option value="major" {% if port_mapping.DIn4_category == "major" %} selected {% endif %}>Major</option>
+                <option value="minor" {% if port_mapping.DIn4_category == "minor" %} selected {% endif %}>Minor</option>
+                <option value="noncritical" {% if port_mapping.DIn4_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+            </select>
+        </p>
+
+        <!-- Type of Alarm dropdown for DIn4, bind the selected option based on port_mapping.DIn4_alarm_type -->
+        <p>Type of Alarm:
+            <select name="alarmTypeDIn4" id="alarmType">
+                <option value="">----Select----</option>
+                <option value="activehigh" {% if port_mapping.DIn4_alarm_type == True %} selected {% endif %}>Active High</option>
+                <option value="activelow" {% if port_mapping.DIn4_alarm_type == False %} selected {% endif %}>Active Low</option>
+            </select>
+        </p>
+    </div>
+</div>
+</div>
+    
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn5">DIn5</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DIn5, bind checked status based on port_mapping.DIn5_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DIn5toggleSwitch" {% if port_mapping.DIn5_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DIn5, bind the value from port_mapping.DIn5 -->
+                    <input type="text" id="DIn5" name="DIn5" value="{{ port_mapping.DIn5_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DIn5, bind the selected option based on port_mapping.DIn5_category -->
+                        <p>Category:
+                            <select name="categoryDIn5" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DIn5_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DIn5_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DIn5_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DIn5_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DIn5, bind the selected option based on port_mapping.DIn5_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDIn5" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DIn5_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DIn5_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn6">DIn6</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DIn6, bind checked status based on port_mapping.DIn6_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DIn6toggleSwitch" {% if port_mapping.DIn6_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DIn6, bind the value from port_mapping.DIn6 -->
+                    <input type="text" id="DIn6" name="DIn6" value="{{ port_mapping.DIn6_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DIn6, bind the selected option based on port_mapping.DIn6_category -->
+                        <p>Category:
+                            <select name="categoryDIn6" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DIn6_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DIn6_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DIn6_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DIn6_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DIn6, bind the selected option based on port_mapping.DIn6_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDIn6" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DIn6_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DIn6_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn7">DIn7</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DIn7, bind checked status based on port_mapping.DIn7_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DIn7toggleSwitch" {% if port_mapping.DIn7_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DIn7, bind the value from port_mapping.DIn7 -->
+                    <input type="text" id="DIn7" name="DIn7" value="{{ port_mapping.DIn7_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DIn7, bind the selected option based on port_mapping.DIn7_category -->
+                        <p>Category:
+                            <select name="categoryDIn7" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DIn7_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DIn7_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DIn7_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DIn7_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DIn7, bind the selected option based on port_mapping.DIn7_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDIn7" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DIn7_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DIn7_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DIn8">DIn8</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DIn8, bind checked status based on port_mapping.DIn8_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DIn8toggleSwitch" {% if port_mapping.DIn8_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DIn8, bind the value from port_mapping.DIn8 -->
+                    <input type="text" id="DIn8" name="DIn8" value="{{ port_mapping.DIn8_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DIn8, bind the selected option based on port_mapping.DIn8_category -->
+                        <p>Category:
+                            <select name="categoryDIn8" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DIn8_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DIn8_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DIn8_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DIn8_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DIn8, bind the selected option based on port_mapping.DIn8_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDIn8" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DIn8_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DIn8_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut1">DOut1</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut1, bind checked status based on port_mapping.DOut1_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut1toggleSwitch" {% if port_mapping.DOut1_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut1, bind the value from port_mapping.DOut1 -->
+                    <input type="text" id="DOut1" name="DOut1" value="{{ port_mapping.DOut1_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut1, bind the selected option based on port_mapping.DOut1_category -->
+                        <p>Category:
+                            <select name="categoryDOut1" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut1_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut1_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut1_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut1_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut1, bind the selected option based on port_mapping.DOut1_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut1" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut1_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut1_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut2">DOut2</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut2, bind checked status based on port_mapping.DOut2_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut2toggleSwitch" {% if port_mapping.DOut2_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut2, bind the value from port_mapping.DOut2 -->
+                    <input type="text" id="DOut2" name="DOut2" value="{{ port_mapping.DOut2_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut2, bind the selected option based on port_mapping.DOut2_category -->
+                        <p>Category:
+                            <select name="categoryDOut2" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut2_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut2_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut2_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut2_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut2, bind the selected option based on port_mapping.DOut2_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut2" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut2_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut2_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut3">DOut3</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut3, bind checked status based on port_mapping.DOut3_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut3toggleSwitch" {% if port_mapping.DOut3_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut3, bind the value from port_mapping.DOut3 -->
+                    <input type="text" id="DOut3" name="DOut3" value="{{ port_mapping.DOut3_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut3, bind the selected option based on port_mapping.DOut3_category -->
+                        <p>Category:
+                            <select name="categoryDOut3" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut3_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut3_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut3_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut3_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut3, bind the selected option based on port_mapping.DOut3_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut3" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut3_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut3_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut4">DOut4</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut4, bind checked status based on port_mapping.DOut4_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut4toggleSwitch" {% if port_mapping.DOut4_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut4, bind the value from port_mapping.DOut4 -->
+                    <input type="text" id="DOut4" name="DOut4" value="{{ port_mapping.DOut4_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut4, bind the selected option based on port_mapping.DOut4_category -->
+                        <p>Category:
+                            <select name="categoryDOut4" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut4_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut4_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut4_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut4_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut4, bind the selected option based on port_mapping.DOut4_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut4" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut4_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut4_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut5">DOut5</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut5, bind checked status based on port_mapping.DOut5_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut5toggleSwitch" {% if port_mapping.DOut5_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut5, bind the value from port_mapping.DOut5 -->
+                    <input type="text" id="DOut5" name="DOut5" value="{{ port_mapping.DOut5_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut5, bind the selected option based on port_mapping.DOut5_category -->
+                        <p>Category:
+                            <select name="categoryDOut5" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut5_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut5_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut5_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut5_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut5, bind the selected option based on port_mapping.DOut5_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut5" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut5_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut5_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut6">DOut6</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut6, bind checked status based on port_mapping.DOut6_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut6toggleSwitch" {% if port_mapping.DOut6_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut6, bind the value from port_mapping.DOut6 -->
+                    <input type="text" id="DOut6" name="DOut6" value="{{ port_mapping.DOut6_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut6, bind the selected option based on port_mapping.DOut6_category -->
+                        <p>Category:
+                            <select name="categoryDOut6" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut6_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut6_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut6_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut6_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut6, bind the selected option based on port_mapping.DOut6_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut6" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut6_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut6_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut7">DOut7</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut7, bind checked status based on port_mapping.DOut7_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut7toggleSwitch" {% if port_mapping.DOut7_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut7, bind the value from port_mapping.DOut7 -->
+                    <input type="text" id="DOut7" name="DOut7" value="{{ port_mapping.DOut7_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut7, bind the selected option based on port_mapping.DOut7_category -->
+                        <p>Category:
+                            <select name="categoryDOut7" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut7_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut7_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut7_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut7_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut7, bind the selected option based on port_mapping.DOut7_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut7" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut7_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut7_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="label-toggle-container">
+                        <label for="DOut8">DOut8</label>
+                        <div class="toggle-labels">
+                            <span class="toggle-off">OFF</span>
+                            <label class="switch">
+                                <!-- Checkbox for DOut8, bind checked status based on port_mapping.DOut8_status -->
+                                <input type="checkbox" id="toggleSwitch" name="DOut8toggleSwitch" {% if port_mapping.DOut8_status %} checked {% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-on">ON</span>
+                        </div>
+                    </div>
+                    <!-- Text input for DOut8, bind the value from port_mapping.DOut8 -->
+                    <input type="text" id="DOut8" name="DOut8" value="{{ port_mapping.DOut8_mapped }}">
+                
+                    <div class="select-group">
+                        <!-- Category dropdown for DOut8, bind the selected option based on port_mapping.DOut8_category -->
+                        <p>Category:
+                            <select name="categoryDOut8" id="category">
+                                <option value="">----Select----</option>
+                                <option value="critical" {% if port_mapping.DOut8_category == "critical" %} selected {% endif %}>Critical</option>
+                                <option value="major" {% if port_mapping.DOut8_category == "major" %} selected {% endif %}>Major</option>
+                                <option value="minor" {% if port_mapping.DOut8_category == "minor" %} selected {% endif %}>Minor</option>
+                                <option value="noncritical" {% if port_mapping.DOut8_category == "noncritical" %} selected {% endif %}>Non-Critical</option>
+                            </select>
+                        </p>
+                
+                        <!-- Type of Alarm dropdown for DOut8, bind the selected option based on port_mapping.DOut8_alarm_type -->
+                        <p>Type of Alarm:
+                            <select name="alarmTypeDOut8" id="alarmType">
+                                <option value="">----Select----</option>
+                                <option value="activehigh" {% if port_mapping.DOut8_alarm_type == True %} selected {% endif %}>Active High</option>
+                                <option value="activelow" {% if port_mapping.DOut8_alarm_type == False %} selected {% endif %}>Active Low</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="form-row">
+                <button type="submit" class="btn">Save</button>
+            </div>
+        </form>
+    </div>
+
+{% endblock %}

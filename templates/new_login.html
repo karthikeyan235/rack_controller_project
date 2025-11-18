@@ -1,0 +1,202 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exicom Login</title>
+  <style>
+    body {
+      display: flex;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f4f7fc;
+    }
+
+    .left-panel {
+      width: 30%;
+      background: #2c3e50;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      color: white;
+      padding: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .left-panel img {
+      width: 100%;
+      max-height: 90%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .text-content {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .right-panel {
+      width: 70%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 350px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #0097a7;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo img {
+      width: 30px;
+      height: 30px;
+      margin-right: 5px;
+    }
+
+    form {
+      text-align: left;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    .btn-primary {
+      background: #0097a7;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-primary:hover {
+      background: #007b8e;
+    }
+
+    .forgot-pass {
+      color: #0097a7;
+      text-decoration: none;
+      margin-left: 5px;
+    }
+
+    .forgot-pass:hover {
+      text-decoration: underline;
+    }
+
+    /* Message styling (like login errors) */
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin: 10px 0;
+    }
+
+    ul li {
+      color: red;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="left-panel">
+    <div class="logo">
+      <img src="{% static 'Images/exicom2.png' %}" alt="Exicom Logo" style="width: 30px; height: 30px; vertical-align: middle; margin-right: 5px;">
+      Exicom Group
+    </div>
+    <img src="{% static 'Images/permit-to-work-systems.jpg' %}" alt="Exicom Group Image">
+    <div class="text-content">
+      <p>Powering Progress, Driving Sustainability</p>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="login-box">
+      <img src="{% static 'Images/exicom.png' %}" alt="Exicom Logo" style="margin-bottom: 10px;">
+      <h3>Sign in to Exicom</h3>
+      <p>Welcome to Exicom</p>
+
+      <form action="#" method="post">
+        {% csrf_token %}
+        {% if messages %}
+  <ul>
+    <!-- Loop over each message in the messages -->
+    {% for message in messages %}
+      <!-- 
+        Each message has a "tags" attribute like "success", "error", etc. 
+        We use it to apply different styles (colors).
+      -->
+      <li 
+        style="
+          {% if message.tags == 'success' %}
+            color: green; /* If the message is a success, set the text color to green */
+          {% elif message.tags == 'error' %}
+            color: red;   /* If the message is an error, set the text color to red */
+          {% else %}
+            color: black; /* For any other type of message, use black color */
+          {% endif %}
+        "
+      >
+        {{ message }} <!-- Display the actual message content -->
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+
+        <input type="submit" value="Log In" class="btn btn-primary">
+
+        <div style="margin-top: 15px; font-size: 14px;">
+          Don't have an account?
+          <a href="{% url 'user_signup' %}" class="forgot-pass">Signup</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

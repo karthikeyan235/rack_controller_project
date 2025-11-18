@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <style>
+     
+        /* Form styling */
+        form {
+            background-color: white; /* White background for the form */
+            padding: 15px; /* Space inside the form */
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Soft shadow */
+            margin-bottom: 20px; /* Space below the form */
+            width: 300px; /* Fixed width for the form */
+            text-align: center; /* Center align text */
+        }
+
+        /* Button styling */
+        button {
+            padding: 10px 20px; /* Space inside the button */
+            background-color: #4CAF50; /* Green background */
+            color: white; /* White text color */
+            border: none; /* No border */
+            border-radius: 4px; /* Rounded corners */
+            cursor: pointer; /* Pointer cursor on hover */
+            font-size: 16px; /* Font size */
+            transition: background-color 0.3s; /* Smooth transition for hover */
+        }
+
+        button:hover {
+            background-color: #45a049; /* Darker green on hover */
+        }
+
+        /* Table styling */
+        table {
+            width: 80%; /* Full width */
+            border-collapse: collapse; /* Remove spacing between cells */
+            margin-top: 20px; /* Space above the table */
+            background-color: white; /* White background for the table */
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Soft shadow */
+        }
+
+        th, td {
+            padding: 12px; /* Space inside cells */
+            text-align: left; /* Align text to the left */
+            border-bottom: 1px solid #ddd; /* Bottom border for cells */
+        }
+
+        tr:hover {
+            background-color: #f5f5f5; /* Light gray background on hover */
+        }
+
+        /* Header styling */
+        tr:first-child {
+            background-color: #4CAF50; /* Green background for the header */
+            color: white; /* White text color */
+            font-weight: bold; /* Bold font */
+        }
+    </style>
+  {% include 'atags.html' %}
+
+    <!-- Table for displaying devices -->
+    <table>
+        <tr>
+            <td colspan="2">Locations mapped to {{ user.username }}</td>
+        </tr>
+        {% for item in ins %}
+        <tr>
+            <td>{{ item.device_id }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endblock %}

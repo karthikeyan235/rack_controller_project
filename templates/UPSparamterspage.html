@@ -1,0 +1,606 @@
+   
+{% extends "base1.html" %}
+
+    {% block content %}
+    
+    <style>
+        .content {
+            overflow: auto;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 28px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-top: 0;
+            font-size: 22px;
+        }
+        
+        .data-container {
+            overflow-x: auto; /* Enables horizontal scrolling */
+            max-width: 100%;  /* Ensures container doesn't exceed parent width */
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .data-table {
+            width: auto;      /* Changed from 100% to auto */
+            min-width: 100%;  /* Ensures table takes at least full container width */
+            white-space: nowrap; /* Prevents text wrapping */
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        .data-table th {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+        
+        .data-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: middle;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .data-table tr:hover {
+            background-color: #e8f4fc;
+        }
+        
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pagination button {
+            padding: 8px 16px;
+            margin: 0 5px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background-color: #2980b9;
+        }
+        
+        .pagination button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .pagination span {
+            margin: 0 15px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .loading {
+            display: none;
+            color: #7f8c8d;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .last-updated {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .data-container {
+                padding: 15px;
+            }
+            
+            .data-table th, 
+            .data-table td {
+                padding: 8px 10px;
+            }
+        }
+        
+        /* Status indicators */
+        .status-active {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .status-warning {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .status-critical {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+    <div class="content">
+        <h1>UPS Parameters - Device {{ DeviceID }}</h1>
+        <div class="last-updated" id="last-updated"></div>
+        
+        <div class="data-container">
+            <h2>Inverter Data</h2>
+            <div id="inverter-data">
+                <table class="data-table" id="inverter-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Serial Number</th>
+                            <th>Status</th>
+                            <th>AC Voltage(V)</th>
+                            <th>Current(A)</th>
+                            <th>DC Voltage(V)</th>
+                            <th>Temperature(°C)</th>
+                            <th>Software Version</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inverter-tbody"></tbody>
+                </table>
+                <div class="pagination">
+                    <button id="inverter-prev" disabled>Previous</button>
+                    <span id="inverter-page">Page 1</span>
+                    <button id="inverter-next">Next</button>
+                </div>
+                <div class="loading" id="inverter-loading">Loading data...</div>
+            </div>
+        </div>
+        
+        <div class="data-container">
+            <h2>Battery Data</h2>
+            <div id="battery-data">
+                <table class="data-table" id="battery-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Serial Num</th>
+                            <th>Current(A)</th>
+                            <th>Voltage(V)</th>
+                            <th>SoC(%)</th>
+                            <th>SoH(%)</th>
+                            <th>Min Cell V</th>
+                            <th>Max Cell V</th>
+                            <th>Max Temp(°C)</th>
+                            <th>Cycles</th>
+                            <th>Total Capacity</th>
+                            <th>Battery Bank Estimated Backup Time(min)</th>
+                            <th>Module Remaining AH</th>
+                            <th>Battery Status</th>  
+                        </tr>
+                    </thead>
+                    <tbody id="battery-tbody"></tbody>
+                </table>
+                <div class="pagination">
+                    <button id="battery-prev" disabled>Previous</button>
+                    <span id="battery-page">Page 1</span>
+                    <button id="battery-next">Next</button>
+                </div>
+                <div class="loading" id="battery-loading">Loading data...</div>
+            </div>
+        </div>
+
+
+        <div class="data-container">
+            <h2>Rectifier1 Data</h2>
+            <div id="rectifier1-data">
+                <table class="data-table" id="rectifier1-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Serial Num</th>
+                            <th>AC Input Volt(V)</th>
+                            <th>AC Input Current(A)</th>
+                            <th>AC Frequency(Hz)</th>
+                            <th>Status</th>
+                            <th>DC Output Volt(V)</th>
+                            <th>DC Output Current(A)</th>
+                           
+                            <th>Delta Temp(°C)</th>
+                            <th>HWGrpId Ver</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody id="rectifier1-tbody"></tbody>
+                </table>
+                <div class="pagination">
+                    <button id="rectifier1-prev" disabled>Previous</button>
+                    <span id="rectifier1-page">Page 1</span>
+                    <button id="rectifier1-next">Next</button>
+                </div>
+                <div class="loading" id="rectifier1-loading">Loading data...</div>
+            </div>
+        </div>
+
+
+        <div class="data-container">
+            <h2>Rectifier2 Data</h2>
+            <div id="rectifier2-data">
+                <table class="data-table" id="rectifier2-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Serial Num</th>
+                            <th>AC Input Volt(V)</th>
+                            <th>AC Input Current(A)</th>
+                            <th>AC Frequency(Hz)</th>
+                            <th>Status</th>
+                            <th>DC Output Volt(V)</th>
+                            <th>DC Output Current(A)</th>
+                           
+                            <th>Delta Temp(°C)</th>
+                            <th>HWGrpId Ver</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody id="rectifier2-tbody"></tbody>
+                </table>
+                <div class="pagination">
+                    <button id="rectifier2-prev" disabled>Previous</button>
+                    <span id="rectifier2-page">Page 1</span>
+                    <button id="rectifier2-next">Next</button>
+                </div>
+                <div class="loading" id="rectifier2-loading">Loading data...</div>
+            </div>
+        </div>
+
+
+        <div class="data-container">
+            <h2>Solar Data</h2>
+            <div id="solar-data">
+                <table class="data-table" id="solar-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Serial Num</th>
+                            <th>Input Volt(V)</th>
+                            <th>Input Current(A)</th>
+                            <th>Status</th>
+                            <th>DC Output Volt(V)</th>
+                            <th>DC Output Current(A)</th>
+                           
+                            <th>Delta Temp(°C)</th>
+                            <th>HWGrpId Ver</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody id="solar-tbody"></tbody>
+                </table>
+                <div class="pagination">
+                    <button id="solar-prev" disabled>Previous</button>
+                    <span id="solar-page">Page 1</span>
+                    <button id="solar-next">Next</button>
+                </div>
+                <div class="loading" id="solar-loading">Loading data...</div>
+            </div>
+        </div>
+    </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Initialize pagination for both data types
+                const inverterState = { page: 1 };
+                const batteryState = { page: 1 };
+                const rectifier1State = { page: 1 };
+                const rectifier2State = { page: 1 };
+                const solarState = { page: 1 };
+                let refreshInterval;
+                const refreshRate = 10000; // 10 seconds
+                
+                // Load initial data
+                loadData('inverter', inverterState.page);
+                loadData('battery', batteryState.page);
+                loadData('rectifier1', rectifier1State.page);
+                loadData('rectifier2', rectifier2State.page);
+                loadData('solar', solarState.page);
+                
+                // Start auto-refresh
+                startAutoRefresh();
+                
+                // Set up event listeners for pagination
+                //inverter
+                document.getElementById('inverter-prev').addEventListener('click', function() {
+                    if (inverterState.page > 1) {
+                        inverterState.page--;
+                        loadData('inverter', inverterState.page);
+                    }
+                });
+                
+                document.getElementById('inverter-next').addEventListener('click', function() {
+                    inverterState.page++;
+                    loadData('inverter', inverterState.page);
+                });
+                //battery
+                
+                document.getElementById('battery-prev').addEventListener('click', function() {
+                    if (batteryState.page > 1) {
+                        batteryState.page--;
+                        loadData('battery', batteryState.page);
+                    }
+                });
+                
+                document.getElementById('battery-next').addEventListener('click', function() {
+                    batteryState.page++;
+                    loadData('battery', batteryState.page);
+                });
+                //rectifier1
+
+                document.getElementById('rectifier1-prev').addEventListener('click', function() {
+                    if (rectifier1State.page > 1) {
+                        rectifier1State.page--;
+                        loadData('rectifier1', rectifier1State.page);
+                    }
+                });
+                
+                document.getElementById('rectifier1-next').addEventListener('click', function() {
+                    rectifier1State.page++;
+                    loadData('rectifier1', rectifier1State.page);
+                });
+
+                //rectifier2
+
+                document.getElementById('rectifier2-prev').addEventListener('click', function() {
+                    if (rectifier2State.page > 1) {
+                        rectifier2State.page--;
+                        loadData('rectifier2', rectifier2State.page);
+                    }
+                });
+                
+                document.getElementById('rectifier2-next').addEventListener('click', function() {
+                    rectifier2State.page++;
+                    loadData('rectifier2', rectifier2State.page);
+                });
+
+                //solar
+
+                document.getElementById('solar-prev').addEventListener('click', function() {
+                    if (solarState.page > 1) {
+                        solarState.page--;
+                        loadData('solar', solarState.page);
+                    }
+                });
+                
+                document.getElementById('solar-next').addEventListener('click', function() {
+                    solarState.page++;
+                    loadData('solar', solarState.page);
+                });
+                
+                
+                function startAutoRefresh() {
+                    // Clear any existing interval
+                    if (refreshInterval) {
+                        clearInterval(refreshInterval);
+                    }
+                    
+                    // Set new interval
+                    refreshInterval = setInterval(function() {
+                        loadData('inverter', inverterState.page, true); // silent refresh
+                        loadData('battery', batteryState.page, true); // silent refresh
+                        loadData('rectifier1', rectifier1State.page, true); // silent refresh
+                        loadData('rectifier2', rectifier2State.page, true); // silent refresh
+                        loadData('solar', solarState.page, true); // silent refresh
+                        updateLastUpdatedTime();
+                    }, refreshRate);
+                }
+                
+                function updateLastUpdatedTime() {
+        const now = new Date();
+        
+        // Format date as dd/mm/yyyy
+        const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+        
+        // Format time as hh:mm:ss
+        const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        });
+        
+        const formattedDate = dateFormatter.format(now);
+        const formattedTime = timeFormatter.format(now);
+        
+        document.getElementById('last-updated').textContent = 
+            `Last Loaded: ${formattedDate} ${formattedTime}`;
+    }
+                
+                function loadData(dataType, page, silent = false) {
+                    const loadingEl = document.getElementById(`${dataType}-loading`);
+                    const tbodyEl = document.getElementById(`${dataType}-tbody`);
+                    const pageEl = document.getElementById(`${dataType}-page`);
+                    const prevBtn = document.getElementById(`${dataType}-prev`);
+                    const nextBtn = document.getElementById(`${dataType}-next`);
+                    
+                    // Only show loading if not a silent refresh
+                    if (!silent) {
+                        loadingEl.style.display = 'block';
+                    }
+                    
+                    // Fetch data
+                    fetch(`/UPSparamterspage_api/{{ DeviceID }}/?type=${dataType}&page=${page}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                if (!silent) {
+                                    tbodyEl.innerHTML = `<tr><td colspan="10">Error: ${data.error}</td></tr>`;
+                                }
+                                return;
+                            }
+                            
+                            // Update pagination controls
+                            pageEl.textContent = `Page ${page}`;
+                            prevBtn.disabled = page === 1;
+                            nextBtn.disabled = !data.has_next;
+                            
+                            // Only update UI if data has changed or it's not a silent refresh
+                            if (!silent || hasDataChanged(dataType, data.data)) {
+                                // Populate table
+                                if (data.data.length === 0) {
+                                    tbodyEl.innerHTML = '<tr><td colspan="10">No data available</td></tr>';
+                                } else {
+                                    tbodyEl.innerHTML = ''; // Clear existing rows
+                                    data.data.forEach(item => {
+                                        const row = document.createElement('tr');
+                                        row.innerHTML = getRowHTML(dataType, item);
+                                        tbodyEl.appendChild(row);
+                                    });
+                                }
+                            }
+                            
+                            // Update last updated time if not silent
+                            if (!silent) {
+                                updateLastUpdatedTime();
+                            }
+                        })
+                        .catch(error => {
+                            if (!silent) {
+                                tbodyEl.innerHTML = `<tr><td colspan="10">Error loading data: ${error.message}</td></tr>`;
+                            }
+                        })
+                        .finally(() => {
+                            loadingEl.style.display = 'none';
+                        });
+                }
+                
+                // Simple check to see if data has changed
+                function hasDataChanged(dataType, newData) {
+                    const tbodyEl = document.getElementById(`${dataType}-tbody`);
+                    const currentRows = tbodyEl.querySelectorAll('tr');
+                    
+                    if (currentRows.length !== newData.length) {
+                        return true;
+                    }
+                    
+                    // For simplicity, just check the first row's timestamp
+                    if (currentRows.length > 0 && newData.length > 0) {
+                        const firstRowTime = currentRows[0].cells[0].textContent;
+                        const newFirstRowTime = new Date(newData[0].datetime).toLocaleString();
+                        return firstRowTime !== newFirstRowTime;
+                    }
+                    
+                    return false;
+                }
+                
+                function getRowHTML(dataType, item) {
+                    if (dataType === 'inverter') {
+                        return `
+                            <td>${item.datetime || ''}</td>
+                            <td>${item.serial_num || ''}</td>
+                            <td>${item.status || ''}</td>
+                            <td>${item.ac_voltage || ''}</td>
+                            <td>${item.current || ''}</td>
+                            <td>${item.dc_voltage || ''}</td>
+                            <td>${item.temperature || ''}</td>
+                            <td>${item.software_version || ''}</td>
+                        `;
+                    } else if (dataType === 'battery') { // battery
+                        return `
+                            <td>${item.datetime || ''}</td>
+                            <td>${item.battery_serial_number || ''}</td>
+                            <td>${item.current || ''}</td>
+                            <td>${item.voltage || ''}</td>
+                            <td>${item.soc || ''}</td>
+                            <td>${item.soh || ''}</td>
+                            <td>${item.min_cell_voltage || ''}</td>
+                            <td>${item.max_cell_voltage || ''}</td>
+                            <td>${item.max_temp || ''}</td>
+                            <td>${item.cycles || ''}</td>
+                            <td>${item.total_capacity || ''}</td>
+                            <td>${item.battery_bank_estimated_backup_time || ''}</td>
+                            <td>${item.module_remaining_ah || ''}</td>
+                            <td>${item.battery_status || ''}</td>
+                        `;
+                    }
+                    else if (dataType === 'rectifier1') { // rectifier1
+                        return `
+                            <td>${item.datetime || ''}</td>
+                            <td>${item.Serial_num || ''}</td>
+                            <td>${item.ac_ip_vol || ''}</td>
+                            <td>${item.ac_ip_curr || ''}</td>
+                            <td>${item.ac_freq || ''}</td>
+                            <td>${item.status || ''}</td>
+                            <td>${item.dc_op_vol || ''}</td>
+                            <td>${item.dc_op_curr || ''}</td>
+                           
+                            <td>${item.del_temp || ''}</td>
+                            <td>${item.HWGrpId_Ver_Rev || ''}</td>
+                            
+                        `;
+                    }
+                    else if (dataType === 'rectifier2') { // rectifier2
+                        return `
+                            <td>${item.datetime || ''}</td>
+                            <td>${item.Serial_num || ''}</td>
+                            <td>${item.ac_ip_vol || ''}</td>
+                            <td>${item.ac_ip_curr || ''}</td>
+                            <td>${item.ac_freq || ''}</td>
+                            <td>${item.status || ''}</td>
+                            <td>${item.dc_op_vol || ''}</td>
+                            <td>${item.dc_op_curr || ''}</td>
+                        
+                            <td>${item.del_temp || ''}</td>
+                            <td>${item.HWGrpId_Ver_Rev || ''}</td>
+                            
+                        `;
+                    }
+                    else if (dataType === 'solar') { // rectifier2
+                        return `
+                            <td>${item.datetime || ''}</td>
+                            <td>${item.solar_serial_num || ''}</td>
+                            <td>${item.solar_ip_voltage || ''}</td>
+                            <td>${item.solar_ip_current || ''}</td>
+                            <td>${item.solar_status || ''}</td>
+                            <td>${item.solar_dc_op_voltage || ''}</td>
+                            <td>${item.solar_dc_op_current || ''}</td>
+                           
+                            <td>${item.solar_delta_temp || ''}</td>
+                            <td>${item.solar_HWGrpId_Ver_Rev || ''}</td>
+                            
+                        `;
+                    }
+                }
+                
+                // Update time immediately
+                updateLastUpdatedTime();
+            });
+        </script>
+    
+    
+    {% endblock %}
+
